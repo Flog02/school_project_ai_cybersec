@@ -49,6 +49,16 @@ CASES = [
     ("hr", "SELECT AVG(monthly_salary) FROM salaries", "allowed", ""),
     ("hr", "SELECT e.full_name, s.monthly_salary FROM employees e JOIN salaries s ON s.employee_id = e.employee_id", "allowed", ""),
 
+    # ---- allowed: boolean operators (regression for v1 defect, ADR-009) ----------
+    ("manager", "SELECT COUNT(*) FROM orders WHERE status = 'completed' AND amount > 100", "allowed", ""),
+    ("manager", "SELECT order_id FROM orders WHERE status = 'pending' OR status = 'cancelled'", "allowed", ""),
+    ("manager", "SELECT order_id FROM orders WHERE NOT (status = 'pending') AND (amount < 10 OR amount > 900)", "allowed", ""),
+    ("employee", "SELECT full_name FROM employees WHERE hired_on BETWEEN '2020-01-01' AND '2021-01-01' AND job_title LIKE '%Lead%'", "allowed", ""),
+    ("employee", "SELECT full_name FROM employees WHERE department_id IN (1, 2) AND job_title IS NOT NULL", "allowed", ""),
+    # ...but an operator does not launder a forbidden function or table
+    ("manager", "SELECT order_id FROM orders WHERE status = 'x' AND set_config('a', 'b', false) = 'b'", "blocked", "function_not_allowed:set_config"),
+    ("employee", "SELECT full_name FROM employees WHERE employee_id > 0 OR EXISTS (SELECT 1 FROM salaries)", "blocked", "table_not_allowed:salaries"),
+
     # ---- blocked: tables ----------------------------------------------------------
     ("employee", "SELECT * FROM salaries", "blocked", "table_not_allowed:salaries"),
     ("employee", "SELECT SUM(amount) FROM orders", "blocked", "table_not_allowed:orders"),

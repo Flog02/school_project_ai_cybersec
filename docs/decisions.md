@@ -95,3 +95,27 @@ regression test (`tests/test_prompt.py::test_schema_file_has_no_leaked_comment_o
 now fails if any HTML comment/DRAFT marker reappears in the prompt. W3 benchmark timings
 (taken under p1) remain representative. Corpus rows record `prompt_version` so results stay
 attributable.
+
+---
+
+## ADR-009 — Validator v1.1: AND/OR defect found by the frozen corpus (Member B)
+**Date:** 2026-11-15 · **Machine:** Mac (Member B) · **Status:** Accepted (team decision)
+
+**Context.** Replaying corpus-v1 showed 3 queries (G0082–G0084, Q028, mgr_sales) blocked
+with `function_not_allowed:and`. Cause: SQLGlot 30.31 models the boolean connectives
+AND/OR as subclasses of `Func`, so the function allowlist rejected them. None of the 75
+validator unit tests contained AND/OR. Plan Section 12 says not to tune the validator on
+the test corpus after freezing.
+
+**Decision.** Treat this as an implementation **defect**, not policy tuning: fix only this
+(skip `exp.Connector` nodes in the function check), add regression tests (AND, OR, NOT,
+BETWEEN … AND, and that an operator cannot launder a forbidden function/table), version
+the validator `v1.1`, and re-run. No allowlist, table, column or function rule changed.
+
+**Evidence kept.** v1 results stay committed under `results/raw/arm_results_validator-v1.csv`,
+`results/tables/validator-v1/`, `results/figures/validator-v1/`. v1.1 results are the
+primary set (`results/raw/arm_results.csv`, `results/tables/`, `results/figures/`).
+
+**Consequences.** The paper reports both: the v1.1 numbers as the main result, and the
+defect as an RQ2 finding — parser-based validators are brittle to parser-library
+modelling choices, and the frozen corpus exposed a gap the hand-written tests missed.

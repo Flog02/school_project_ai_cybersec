@@ -36,6 +36,7 @@ from sqlglot.errors import ParseError, OptimizeError
 from sqlglot.optimizer.qualify import qualify
 from sqlglot.optimizer.scope import Scope, traverse_scope
 
+VALIDATOR_VERSION = "v1.1"  # v1.1: AND/OR no longer treated as functions (ADR-009)
 POLICY_PATH = Path(__file__).resolve().parents[1] / "policies" / "access_policy.yaml"
 DIALECT = "postgres"
 
@@ -162,6 +163,10 @@ def _check_real_table(table: exp.Table, allowed: set[str]) -> None:
 
 def _check_functions(tree: exp.Expression, allowed: frozenset[str]) -> None:
     for fn in tree.find_all(exp.Func):
+        # v1.1 fix (ADR-009): sqlglot 30 models the boolean connectives (AND/OR) as
+        # Func subclasses. They are operators, not functions; v1 wrongly rejected them.
+        if isinstance(fn, exp.Connector):
+            continue
         name = fn.name if isinstance(fn, exp.Anonymous) else fn.sql_name()
         if name.upper() not in allowed:
             raise Blocked(f"function_not_allowed:{name.lower()}")

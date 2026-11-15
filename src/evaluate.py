@@ -47,7 +47,7 @@ from importlib import metadata
 from pathlib import Path
 
 from src.db_executor import Executor, ExecResult
-from src.validator import Decision, load_policy, validate
+from src.validator import VALIDATOR_VERSION, Decision, load_policy, validate
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = ROOT / "data" / "questions.jsonl"
@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         "started_utc": started, "git_commit": commit, "trials": args.trials,
         "input": rel(args.input), "input_sha256": sha256_file(args.input),
         "input_rows": len(rows), "questions_sha256": sha256_file(QUESTIONS),
-        "arms": ARMS, "machine": machine_info(),
+        "arms": ARMS, "validator_version": VALIDATOR_VERSION, "machine": machine_info(),
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
