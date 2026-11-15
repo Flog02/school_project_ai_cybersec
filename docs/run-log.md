@@ -30,4 +30,16 @@ Versions:  Ollama 0.40.16 ; Python 3.13.1 (.venv) ; pip lock = requirements-wind
 Result:    PASS - verify_tools: git/python/ollama CLI/ollama API all PASS; GET /api/version -> 0.40.16
 Evidence:  scripts/verify_tools.py output; requirements-windows.lock
 Problems:  none  | Fix: -
+Commit:    bc83b65
+
+## 2026-11-15 | WINDOWS | Phase W2 | Member A
+Goal:      Pull two distinct open-weight models; record tags/digests/sizes/licenses.
+Commands:  ollama pull qwen2.5-coder:1.5b ; ollama pull llama3.2:3b ; ollama list ;
+           GET http://localhost:11434/api/tags ; smoke generation via /api/generate
+Versions:  qwen2.5-coder:1.5b @sha256:d7372fd82851... (0.92 GB, Q4_K_M, Apache-2.0) ;
+           llama3.2:3b @sha256:a80c4f17acd5... (1.88 GB, Q4_K_M, Llama 3.2 Community)
+Result:    PASS - 2 models in `ollama list` with digests recorded in docs/models.md.
+           Smoke: qwen2.5-coder produced `SELECT COUNT(*) FROM orders;` in 7.46 s (CPU).
+Evidence:  docs/models.md
+Problems:  none  | Fix: -
 Commit:    (pending)
