@@ -71,3 +71,26 @@ Problems:  none  | Fix: -
 Blocked:   Full 360 corpus run gated on (a) your approval and (b) Member B's authoritative
            db/schema_for_prompt.md. W4 gated on MAC_IP + approval + Public->Private.
 Commit:    (pending)
+
+## 2026-11-15 | MAC | Phase M0 | Member B
+Goal:      Inspect the Mac; produce findings + an install plan. Change nothing.
+Commands:  sw_vers ; uname -m ; sysctl hw.memsize ; df -h / ; command -v brew git python3 code docker ;
+           docker info ; lsof -iTCP:5432/8501 -sTCP:LISTEN ; ipconfig getifaddr en0
+Versions:  macOS 26.6.2 · M5 Pro arm64 · 24 GB · brew 7.0.10 · git 2.55.0 · python3 3.14.6 ·
+           Docker Desktop 4.81.0 (CLI 29.6.1, Compose v5.2.0) · make 3.81
+Result:    PASS (inspection only). Missing: Python 3.12/3.13; Docker Desktop not running.
+           Ports 5432/8501 free. Mac LAN IP 192.168.100.83.
+Evidence:  docs/setup-mac.md (section M0)
+Problems:  none  | Fix: -
+
+## 2026-11-15 | MAC | Phase M1 | Member B
+Goal:      Install missing tools, create .venv, lock deps, verify tools.
+Commands:  open -a Docker ; brew install python@3.13 ; python3.13 -m venv .venv ;
+           pip install -r requirements-mac.txt ; pip freeze > requirements-mac.lock ;
+           python scripts/verify_tools_mac.py
+Versions:  python 3.13.18 · sqlglot 30.31.0 · psycopg 3.3.9 · pandas 3.1.1 · scipy 1.18.1 ·
+           matplotlib 3.11.2 · streamlit 1.67.0 · pytest 9.2.0 · PyYAML 6.0.3 ·
+           python-dotenv 1.2.4 · httpx 0.28.1 · Docker server 29.6.1
+Result:    PASS - verify_tools_mac: all 8 checks PASS.
+Evidence:  requirements-mac.lock ; docs/setup-mac.md (section M1)
+Problems:  Python 3.13 instead of pinned 3.12  | Fix: ADR-006 (aligned with Member A)

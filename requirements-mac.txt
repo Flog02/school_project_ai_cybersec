@@ -1,0 +1,13 @@
+# Member B (Mac / Database & Guardrails) Python dependencies.
+# Top-level requirements only; exact versions are frozen to requirements-mac.lock
+# (pip freeze) per the plan.
+sqlglot           # SQL parser for the validator (src/validator.py)
+psycopg[binary]   # PostgreSQL driver (src/db_executor.py)
+pandas            # results handling / analysis
+scipy             # statistics (McNemar, Wilcoxon, bootstrap)
+matplotlib        # figures
+streamlit         # dashboard (app/dashboard.py)
+pytest            # unit + policy tests
+pyyaml            # policies/access_policy.yaml
+python-dotenv     # load infra/.env without leaking secrets
+httpx             # call Windows Ollama for the live demo

@@ -23,3 +23,21 @@ a shared Python runtime, so an exact interpreter match across machines is not re
 dependency later proves incompatible with 3.13, fallback is `winget install
 Python.Python.3.12` and rebuild the venv. To be declared in the paper's method as a minor
 environment deviation.
+
+---
+
+## ADR-006 — Member B runs Python 3.13 on the Mac (aligned with ADR-005)
+**Date:** 2026-11-15 · **Machine:** Mac (Member B) · **Status:** Accepted
+
+**Context.** The plan pins Python 3.12. The Mac had only Homebrew Python 3.14.6.
+Member A already runs 3.13 (ADR-005).
+
+**Decision.** Install `python@3.13` from Homebrew and build Member B's `.venv` on it
+(3.13.18), instead of 3.12.
+
+**Rationale.** Keeps both machines on the same minor version, so shared code
+(`src/`, `scripts/check_contracts.py`, tests) behaves identically. All Mac dependencies
+support 3.13.
+
+**Consequences.** `requirements-mac.lock` is frozen against 3.13. Declared in the paper's
+method together with ADR-005.
