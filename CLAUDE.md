@@ -1,6 +1,6 @@
 AI SQL Guard (T9-B) - rules for Claude
 
-Project: MSc research study comparing least-privilege PostgreSQL roles + RLS and a SQLGlot validator as guardrails for LLM-generated SQL. Plan: docs/plan-v2.pdf.
+Project: MSc research study comparing least-privilege PostgreSQL roles + RLS and a SQLGlot validator as guardrails for LLM-generated SQL. Plan: docs/plan-v2.pdf
 
 Machines
 WINDOWS = Member A (AI & Data): Ollama + 2 models, prompts, questions, generation. No Docker, no PostgreSQL, no DB credentials here.
