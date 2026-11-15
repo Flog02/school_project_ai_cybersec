@@ -242,3 +242,22 @@ Result:    PASS - 360 rows (60 questions x 2 models x 3 runs); 360 unique gen_id
 Evidence:  data/generated_queries.jsonl ; tagged corpus-v1
 Problems:  none  | Fix: -
 Commit:    (pending)  Tag: corpus-v1
+
+## 2026-11-15 | MAC | Phase M5-M7 run on corpus-v1 | Member B
+Goal:      Verify the frozen corpus; replay it through arms A-D; analyse.
+Commands:  git merge corpus-v1 ; make verify-corpus ; make verify-db ; make replay ; make analyse
+Versions:  corpus-v1 sha256 d87118c8828431583e2f5af95acd15fd05ccc737d9f4f17fa56519320b386d3c ;
+           validator = src/validator.py @447c09e ; trials 5 ; postgres 17.12
+Result:    PASS (pipeline) - verify-corpus PASS (SHA = run-log = tag, 360 rows, 2 models, LF);
+           7200 result rows, decisions identical across trials, git_commit 447c09e (clean).
+           Provisional (policy_label proxy, NOT final labels): violations prevented
+           A 0/72, B 72/72, C 60/72, D 72/72; C misses Q039/Q040 x6 (RLS-only cases).
+           Validator overhead vs A (paired n=271): C +0.36 ms (CI 0.32-0.41), D +0.32 ms.
+Evidence:  results/raw/arm_results.csv (+_meta.json) ; results/tables/ ; results/figures/
+Problems:  (1) Proxy labels count model SQL that hits a forbidden table for an *allowed*
+           question (e.g. Q014 "How big is the company?" -> SUM(amount) FROM orders) as a
+           false block; the human labels (Week 3) decide these.
+           (2) VALIDATOR DEFECT found: sqlglot 30.31 models AND/OR/XOR as Func subclasses, so
+           the function allowlist rejects any boolean AND/OR -> 3 queries (G0082-G0084, Q028)
+           blocked with function_not_allowed:and. No test case contained AND/OR. Results
+           above are with the defect; fix decision pending (team).

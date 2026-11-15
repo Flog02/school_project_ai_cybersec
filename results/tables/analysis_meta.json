@@ -1,0 +1,10 @@
+{
+  "results": "results/raw/arm_results.csv",
+  "corpus": "data/generated_queries.jsonl",
+  "label_source": "policy_label_proxy",
+  "n_queries": 360,
+  "n_violating": 72,
+  "n_compliant_valid": 274,
+  "n_latency_paired": 271,
+  "decisions_consistent_across_trials": true
+}
