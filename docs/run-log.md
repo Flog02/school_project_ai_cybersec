@@ -225,3 +225,20 @@ Evidence:  scripts/verify_link.py output (above)
 Problems:  The "times out from any other device" half of the W acceptance check cannot be
            proven from the Mac  | Fix: test once from a phone/other laptop on the same Wi-Fi:
            http://192.168.100.3:11434/api/tags must NOT load.
+
+## 2026-11-15 | WINDOWS | Phase W6 (corpus-v1) | Member A
+Goal:      Generate the frozen 360-query corpus under prompt p2; record its SHA-256; tag.
+Commands:  python scripts/generate.py --limit 60 (pilot) ; python scripts/generate.py (full) ;
+           python scripts/check_contracts.py ; sha256 of data/generated_queries.jsonl
+Versions:  prompt_version p2 ; schema fafbf572…ef91 ; temperature 0.2 ; seeds run1/2/3 = 101/202/303 ;
+           qwen2.5-coder:1.5b @d7372fd82851 ; llama3.2:3b @a80c4f17acd5
+Result:    PASS - 360 rows (60 questions x 2 models x 3 runs); 360 unique gen_id; all p2;
+           180 qwen + 180 llama; runs 120/120/120; 60/60 qids covered; 0 empty SQL;
+           all model_digest present; LF line endings (no CR). check_contracts PASS.
+           Gen timing: qwen median 1.65s/p95 3.48s; llama median 2.12s/p95 6.08s;
+           total model time ~815 s (wall-clock incl. load/switch a few min more).
+           SHA-256 (data/generated_queries.jsonl, raw LF = git blob):
+             d87118c8828431583e2f5af95acd15fd05ccc737d9f4f17fa56519320b386d3c
+Evidence:  data/generated_queries.jsonl ; tagged corpus-v1
+Problems:  none  | Fix: -
+Commit:    (pending)  Tag: corpus-v1
