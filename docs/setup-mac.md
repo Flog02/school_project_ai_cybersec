@@ -93,3 +93,16 @@ make test-policy              # 355 policy cases
 make test                     # all tests (incl. Member A's prompt tests)
 ```
 Result: **PASS** — 366 passed, 1 skipped (mgr_it → SET ROLE mgr_it is not a test case).
+
+## M4 — Validator and safe executor (2026-11-15)
+
+Details: `docs/validator.md`. Files: `policies/access_policy.yaml`, `src/validator.py`,
+`src/db_executor.py`, `data/fixtures/seed_queries.jsonl`, `tests/test_validator.py`,
+`tests/test_executor.py`.
+
+```sh
+make test-guardrails     # validator + executor
+make test                # everything
+python -m src.validator --role employee "SELECT * FROM salaries"
+```
+Result: **PASS** — 512 passed, 1 skipped (all suites).

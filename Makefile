@@ -2,7 +2,7 @@
 PY      := .venv/bin/python
 COMPOSE := docker compose -f infra/compose.yaml
 
-.PHONY: verify-tools db-up db-stop db-ps verify-db db-rebuild test-policy test
+.PHONY: verify-tools db-up db-stop db-ps verify-db db-rebuild test-policy test test-guardrails
 
 verify-tools:
 	$(PY) scripts/verify_tools_mac.py
@@ -27,3 +27,6 @@ test-policy:
 
 test:
 	$(PY) -m pytest tests/ -q
+
+test-guardrails:
+	$(PY) -m pytest tests/test_validator.py tests/test_executor.py -q

@@ -120,3 +120,19 @@ Evidence:  docs/database.md ; tests/test_policy.py
 Problems:  (1) INSERT test used SELECT * -> identity column error before the privilege check
            (test bug)  | Fix: insert one named column. (2) Q044 (hires before 2015) returned
            0 rows on first seed  | Fix: hire dates now 2012-2026 (no change to the policy).
+
+## 2026-11-15 | MAC | Phase M4 | Member B
+Goal:      SQLGlot validator, safe executor, >=40 validator tests, seed fixtures.
+Commands:  make test ; python -m src.validator --role employee "SELECT * FROM salaries" ;
+           validator latency over 60 reference queries x5
+Versions:  sqlglot 30.31.0 ; psycopg 3.3.9 ; postgres 17.12 ; python 3.13.18
+Result:    PASS - 512 passed, 1 skipped. Validator: 75 explicit cases + 20 fixtures;
+           48/48 allowed reference SQL pass; 10 table-level forbidden blocked; Q039/Q040
+           pass validator by design (row scope = RLS). Policy YAML == live DB grants.
+           Validator latency median 0.23 ms / p95 0.53 ms. CLI demo output as in plan 10.1.
+Evidence:  docs/validator.md ; tests/test_validator.py ; tests/test_executor.py
+Problems:  psycopg 3 executes multi-statement strings when called without params (simple
+           protocol)  | Fix: execute with binary=True (extended protocol) -> server rejects
+           (42601); regression tests added.
+           Fixture expectations S16/S18: DB returns read_only_violation before
+           permission_denied (read-only is checked first)  | Fix: expectations corrected.
