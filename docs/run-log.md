@@ -287,3 +287,16 @@ Result:    PASS - scripts/label_helper.py (build/finalize/kappa) + docs/labellin
 Evidence:  scripts/label_helper.py ; docs/labelling.md
 Problems:  none  | Fix: -
 Commit:    (pending)
+
+## 2026-11-15 | WINDOWS | Writing: protocol + paper drafts | Member A
+Goal:      Produce Member-A writing deliverables grounded in the built system.
+Commands:  (authoring; no measurements generated)
+Versions:  n/a
+Result:    PASS - docs/experiment-protocol.md (RQs, system, generation, corpus, arms,
+           labelling, metrics/stats, reproduce); paper/sections/{study-design-data-and-models,
+           threats-to-validity,related-work}.md drafted. Numbers depending on labels marked
+           [NUM]; citations marked [verify] (must be checked before submission). No labels
+           assigned by the AI; no measurements invented.
+Evidence:  docs/experiment-protocol.md ; paper/sections/*.md
+Problems:  none  | Fix: -
+Commit:    (pending)
