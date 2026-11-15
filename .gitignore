@@ -1,0 +1,27 @@
+# ---- Secrets (NEVER commit) ----
+.env
+infra/.env
+*.env
+!*.env.example
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# ---- Experiment outputs that are regenerated ----
+# (kept out of Git; results/raw CSVs are committed as evidence per the plan,
+#  so DO NOT ignore results/. Only transient caches below.)
+*.log
+scratch_*

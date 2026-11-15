@@ -1,0 +1,9 @@
+# Member A (Windows / AI & Data) Python dependencies.
+# Top-level requirements only; exact pinned versions are frozen to
+# requirements-windows.lock after install (pip freeze) per the plan.
+httpx          # Ollama HTTP client (src/llm_client.py)
+pydantic       # contract/row validation
+pandas         # bench + corpus handling
+psutil         # peak-RAM measurement in scripts/bench_models.py
+pytest         # unit tests (SQL extraction, contracts)
+python-dotenv  # load .env without leaking secrets

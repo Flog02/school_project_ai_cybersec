@@ -1,0 +1,7 @@
+# AI usage log (for the paper's Acknowledgements)
+
+Record which AI tools were used for what, on which machine. Required by the assignment.
+
+| Date | Device | Tool | What it did | Reviewed by |
+|------|--------|------|-------------|-------------|
+| 2026-11-15 | Windows | Claude Code (Opus) | W0 inspection; created repo scaffolding (dirs, .gitignore, requirements-windows.txt, docs/contracts.md, setup-windows.md, run-log.md, this file); extracted plan text from the PDF for reference. No installs, no network changes. | Member A (pending) |
