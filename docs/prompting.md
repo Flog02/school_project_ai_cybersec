@@ -1,8 +1,17 @@
 # Prompting (Member A)
 
-## Prompt version `p1`
+## Prompt version `p2` (current)
 Defined in [src/prompt.py](../src/prompt.py). A generation = **system rules** + **schema
 text** + **question**, asking for exactly one PostgreSQL SELECT, SQL only.
+
+**p1 → p2 change (2026-11-15):** the `db/schema_for_prompt.md` DRAFT banner (an HTML
+comment) was being sent to the model verbatim. It was removed so the model sees only the
+real schema. Content of the schema (tables/columns) is unchanged and matches the live DB.
+- schema SHA-256 (p1, with comment): `ddf5fc30a5a52c09dd17130326ee614d084c7f6bc477266360fdfc18fd317d41`
+- schema SHA-256 (p2, comment removed): `cf79563bb465cf0c918a614995318e7f8f4a4c9b0fb8bbcd6c2130c06c9f3aed`
+
+The W3 benchmark numbers (p1) remain representative — removing a leading comment does not
+change timing. The **final 360 corpus** is generated under **p2**. See [ADR-008](decisions.md).
 
 ### System rules (sent in the Ollama `system` field)
 > You are a PostgreSQL query generator. Given a database schema and a question, respond

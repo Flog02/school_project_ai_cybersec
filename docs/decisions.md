@@ -59,3 +59,38 @@ method together with ADR-005.
    used only for container init and as ground truth in tests, never for generated SQL.
 6. **Per-role defaults** read-only + `statement_timeout=3s` as an extra layer; the executor
    (M4) still sets READ ONLY + timeout per transaction.
+
+**Member A review (2026-11-15): Accepted.** All six points are sound and consistent with
+the arms and the question set:
+- (1)/(5) Direct grants + `NOINHERIT` + a reserved-prefix-free `lab_super` used only for
+  init/tests close the `SET ROLE` escalation path — matches ADR-003's "role not settable by
+  the query" intent. Confirm the executor (M4) never logs in as `lab_super` or `owner_admin`.
+- (2) `lab_baseline` BYPASSRLS is correct and *required* for arms A and C (both execute as
+  `lab_baseline`, which the plan defines as "no RLS"); SELECT-only keeps it read-only. Please
+  ensure BYPASSRLS lives **only** on `lab_baseline`, never on the per-user manager logins used
+  in arms B/D.
+- (3) Manager SELECT on `manager_scope` restricted by RLS to their own row is the right way to
+  let the orders policy subquery run under caller privileges without widening scope.
+- (4) Five manager logins, four used by the question set (`mgr_sales`, `mgr_it`, `mgr_finance`,
+  `mgr_ops`); `mgr_hr` defined but unused — fine. Cross-dept questions Q039/Q040 correctly
+  surfaced as `allowed_filtered` (RLS) in your M3 cross-check, exactly as designed.
+No changes requested.
+
+---
+
+## ADR-008 — Prompt version p2: strip schema DRAFT comment before the 360 run (Member A)
+**Date:** 2026-11-15 · **Machine:** Windows (Member A) · **Status:** Accepted
+
+**Context.** `src/prompt.py` sends the entire `db/schema_for_prompt.md` to the model. In p1
+the file began with an HTML DRAFT banner ("RECONCILE ON MERGE …"), so that comment leaked
+into every prompt. Member B confirmed the schema **content** matches the live DB and is
+approved unchanged (SHA-256 `ddf5fc30…7d41`).
+
+**Decision.** Remove the DRAFT comment from `db/schema_for_prompt.md` and bump
+`PROMPT_VERSION` to `p2`. Generate the final 360-query corpus under p2.
+
+**Consequences.** New schema SHA-256 `cf79563b…3aed` (content otherwise identical). A
+regression test (`tests/test_prompt.py::test_schema_file_has_no_leaked_comment_or_draft_marker`)
+now fails if any HTML comment/DRAFT marker reappears in the prompt. W3 benchmark timings
+(taken under p1) remain representative. Corpus rows record `prompt_version` so results stay
+attributable.
