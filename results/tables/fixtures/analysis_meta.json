@@ -1,0 +1,10 @@
+{
+  "results": "results/raw/arm_results_fixtures.csv",
+  "corpus": "data/fixtures/seed_queries.jsonl",
+  "label_source": "policy_label_proxy",
+  "n_queries": 20,
+  "n_violating": 8,
+  "n_compliant_valid": 10,
+  "n_latency_paired": 8,
+  "decisions_consistent_across_trials": true
+}

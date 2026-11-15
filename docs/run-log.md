@@ -150,3 +150,28 @@ Problems:  psycopg 3 executes multi-statement strings when called without params
            (42601); regression tests added.
            Fixture expectations S16/S18: DB returns read_only_violation before
            permission_denied (read-only is checked first)  | Fix: expectations corrected.
+
+## 2026-11-15 | MAC | Phase M5-M7 | Member B
+Goal:      4-arm replay runner, analysis + figures, dashboard, Mac->Windows link check.
+Commands:  make replay-fixtures ; make analyse-fixtures ; make test ; make verify-link ;
+           streamlit smoke test (127.0.0.1:8501, AppTest interaction)
+Versions:  pandas 3.1.1 ; scipy 1.18.1 ; matplotlib 3.11.2 ; streamlit 1.67.0 ;
+           Windows Ollama 0.40.16
+Result:    PASS - fixtures: 400 rows (20 x 4 arms x 5 trials), decisions identical across
+           trials. Provisional (policy_label proxy): violations prevented A 0/8, B 8/8,
+           C 6/8, D 8/8; validator overhead +0.33..0.37 ms median. NOT study results.
+           verify-link: both model digests match docs/models.md; qwen2.5-coder generated
+           "SELECT count(*) FROM departments" in 9045 ms. Dashboard serves on 127.0.0.1 only.
+           526 passed, 1 skipped.
+Evidence:  results/raw/arm_results_fixtures.csv (+_meta.json) ; results/tables/fixtures/ ;
+           results/figures/fixtures/ ; docs/evaluation.md
+Problems:  (1) Windows Ollama answers the Mac BEFORE the Mac-only firewall rule exists ->
+           some broader inbound rule allows it (any LAN device can likely reach it).
+           (2) An extra CLOUD model (glm-5.3-flash:cloud, remote https://ollama.com) is
+           listed on Windows.  | Fix: Member A to remove the broad rule and the cloud model
+           (see W4 notes); verify-link reports extra models as WARN.
+           (3) Latency chart first mixed validator-blocked queries (look fast) with executed
+           ones  | Fix: chart + overhead use only queries that reached the DB in all arms.
+           (4) Schema SHA cf79563b... in A's docs does not match the committed file
+           (fafbf572...)  | Fix: asked Member A to recompute from git; .gitattributes now
+           forces LF for hashed artefacts.

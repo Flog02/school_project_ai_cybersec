@@ -106,3 +106,18 @@ make test                # everything
 python -m src.validator --role employee "SELECT * FROM salaries"
 ```
 Result: **PASS** — 512 passed, 1 skipped (all suites).
+
+## M5–M7 — Replay, analysis, dashboard, link (2026-11-15)
+
+Details: `docs/evaluation.md`. Files: `src/evaluate.py`, `src/analysis.py`,
+`app/dashboard.py`, `.streamlit/config.toml`, `scripts/verify_link.py`, `tests/test_evaluate.py`,
+full `Makefile` (setup db-up test generate replay analyse figures verify-link all + helpers).
+
+```sh
+make replay-fixtures analyse-fixtures   # works now (20 seed queries)
+make replay analyse                     # once data/generated_queries.jsonl (corpus-v1) exists
+make verify-link WIN_IP=192.168.100.3   # Mac -> Windows Ollama
+make dashboard                          # http://127.0.0.1:8501
+```
+Result: tests 526 passed / 1 skipped; verify-db PASS; verify-tools PASS; verify-link PASS
+(with a WARN: cloud model exposed on Windows).

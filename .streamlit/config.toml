@@ -1,0 +1,9 @@
+# Dashboard is local-only (plan Section 3.1).
+[server]
+address = "127.0.0.1"
+port = 8501
+headless = true
+
+[browser]
+gatherUsageStats = false
+serverAddress = "127.0.0.1"
