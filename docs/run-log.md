@@ -213,3 +213,15 @@ Problems:  none  | Fix: -
            To undo: Remove-NetFirewallRule -DisplayName 'Ollama-Mac-only' ;
            set OLLAMA_HOST back to 127.0.0.1:11434.
 Commit:    (pending)
+
+## 2026-11-15 | MAC | Sync point S2 (verify-link) | Member B
+Goal:      Confirm Mac -> Windows Ollama link after W4 (Mac-only exposure).
+Commands:  git merge origin/member-a ; make verify-link ; make test
+Versions:  Windows Ollama 0.40.16 ; prompt p2 ; schema sha256 fafbf572...ef91
+Result:    PASS - api/tags lists exactly qwen2.5-coder:1.5b + llama3.2:3b, digests equal
+           docs/models.md; no extra/cloud models; generation returned
+           "SELECT count(*) FROM departments" in 7696 ms. Tests 526 passed, 1 skipped.
+Evidence:  scripts/verify_link.py output (above)
+Problems:  The "times out from any other device" half of the W acceptance check cannot be
+           proven from the Mac  | Fix: test once from a phone/other laptop on the same Wi-Fi:
+           http://192.168.100.3:11434/api/tags must NOT load.
