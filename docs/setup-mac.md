@@ -53,3 +53,29 @@ open -a Docker                       # if Docker isn't running
 source .venv/bin/activate
 python scripts/verify_tools_mac.py
 ```
+
+## M2 — PostgreSQL container (2026-11-15)
+
+- `infra/compose.yaml`: official `postgres:17@sha256:0d938e97…f6ac` (17.12), named volume
+  `pgdata`, healthcheck `pg_isready`, port `127.0.0.1:5432:5432` only, `db/init/` mounted
+  read-only as init scripts, SCRAM auth for TCP logins.
+- Credentials: `infra/.env` (git-ignored, mode 600) generated locally with
+  `openssl rand`; `infra/.env.example` has placeholders. Superuser `lab_super`
+  (bootstrap only; `owner_admin` and the lab roles are created in M3).
+
+| Command | What it does |
+|---------|--------------|
+| `make db-up` (`compose up -d --wait`) | start, wait until healthy |
+| `make db-ps` | status |
+| `docker compose -f infra/compose.yaml logs db` | logs |
+| `make db-stop` | stop container, keep it and the data |
+| `docker compose -f infra/compose.yaml down` | remove container, **keep** data volume |
+| `docker compose -f infra/compose.yaml down -v` | **deletes all data** — ask first |
+
+Init scripts in `db/init/` run only when the volume is empty (first start).
+
+Result: `make verify-db` → **PASS** (healthy, pinned digest, 127.0.0.1:5432 only, SCRAM
+TCP login). LAN IP 192.168.100.83:5432 not reachable.
+
+Problem hit: superuser name `pg_super` rejected by initdb (`pg_` prefix is reserved) →
+renamed to `lab_super`; the fresh empty volume needed no reset.

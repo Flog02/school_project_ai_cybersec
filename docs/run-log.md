@@ -94,3 +94,13 @@ Versions:  python 3.13.18 · sqlglot 30.31.0 · psycopg 3.3.9 · pandas 3.1.1 ·
 Result:    PASS - verify_tools_mac: all 8 checks PASS.
 Evidence:  requirements-mac.lock ; docs/setup-mac.md (section M1)
 Problems:  Python 3.13 instead of pinned 3.12  | Fix: ADR-006 (aligned with Member A)
+
+## 2026-11-15 | MAC | Phase M2 | Member B
+Goal:      PostgreSQL 17 container healthy, localhost only.
+Commands:  docker pull postgres:17 ; docker compose -f infra/compose.yaml up -d ;
+           docker compose ps ; lsof -iTCP:5432 -sTCP:LISTEN ; make verify-db
+Versions:  Docker 29.6.1 / Compose v5.2.0 ; postgres:17@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac (17.12)
+Result:    PASS - healthy; listens on 127.0.0.1:5432 only; SCRAM TCP login OK;
+           not reachable via LAN IP.
+Evidence:  scripts/verify_db.py output ; docs/setup-mac.md (section M2)
+Problems:  initdb rejected superuser "pg_super" (reserved pg_ prefix)  | Fix: renamed to lab_super
