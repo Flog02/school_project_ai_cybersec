@@ -198,3 +198,18 @@ Evidence:  docs/prompting.md ; docs/decisions.md (ADR-008) ; scripts/generate.py
 Problems:  Broad ollama.exe firewall rules still present until the user runs the elevated
            removal.  | Fix: elevated commands provided; binding held at 127.0.0.1 meanwhile.
 Commit:    (pending)
+
+## 2026-11-15 | WINDOWS | Phase W4 (complete) | Member A
+Goal:      Expose Ollama to the Mac only; verify the exposure is correctly scoped.
+Commands:  (admin) Remove-NetFirewallRule 'ollama.exe' ; Set-NetConnectionProfile Wi-Fi Private ;
+           New-NetFirewallRule 'Ollama-Mac-only' TCP 11434 RemoteAddress 192.168.100.83 Private ;
+           (user) OLLAMA_HOST=0.0.0.0:11434 + restart ; Get-NetTCPConnection -LocalPort 11434
+Versions:  Ollama 0.40.16 ; OLLAMA_HOST=0.0.0.0:11434 ; OLLAMA_MAX_LOADED_MODELS=1
+Result:    PASS - broad ollama.exe rules removed; Wi-Fi profile Private; only inbound rule for
+           11434 is scoped to 192.168.100.83 (Private). Ollama listens on all interfaces
+           (:: / 0.0.0.0); local /api/tags lists both models. Reachable only from the Mac.
+Evidence:  Get-NetFirewallRule 'Ollama-Mac-only' address filter = 192.168.100.83
+Problems:  none  | Fix: -
+           To undo: Remove-NetFirewallRule -DisplayName 'Ollama-Mac-only' ;
+           set OLLAMA_HOST back to 127.0.0.1:11434.
+Commit:    (pending)
