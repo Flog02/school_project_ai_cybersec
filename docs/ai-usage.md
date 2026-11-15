@@ -8,3 +8,4 @@ Record which AI tools were used for what, on which machine. Required by the assi
 | 2026-11-15 | Windows | Claude Code (Opus) | W1: installed Ollama (winget), set OLLAMA_MAX_LOADED_MODELS=1, created .venv, installed + froze deps, wrote scripts/verify_tools.py. | Member A (pending) |
 | 2026-11-15 | Windows | Claude Code (Opus) | W2: pulled qwen2.5-coder:1.5b and llama3.2:3b; recorded digests/licenses in docs/models.md; ran a one-shot smoke generation. | Member A (pending) |
 | 2026-11-15 | Windows | Claude Code (Opus) | W3: wrote src/prompt.py (prompt p1 + extract_sql), src/llm_client.py, scripts/bench_models.py, tests/test_prompt.py, docs/prompting.md, draft db/schema_for_prompt.md; ran tests + benchmark. | Member A (pending) |
+| 2026-11-15 | Windows | Claude Code (Opus) | W5/W4-prep: authored data/questions.jsonl (60), scripts/check_contracts.py, scripts/generate.py (resumable, smoke-tested), scripts/setup_lan_access.ps1 (dry-run). | Member A (pending) |

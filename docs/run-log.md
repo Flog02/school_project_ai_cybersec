@@ -55,4 +55,19 @@ Evidence:  results/raw/bench_windows.csv ; pytest output
 Problems:  peak_ram_mb via psutil is a lower bound (Ollama runs inference in a child
            process the name filter may not fully capture). Not blocking.  | Fix: revisit if
            memory headroom becomes a concern before the full run.
+Commit:    10663ab
+
+## 2026-11-15 | WINDOWS | Phase W5 (code) + W4 prep | Member A
+Goal:      Author 60-question set; contract checker; resumable generation runner;
+           prepare (not apply) the W4 LAN firewall script.
+Commands:  python scripts/check_contracts.py ; python scripts/generate.py --limit 4 (x2, smoke)
+Versions:  prompt_version p1 ; models as in docs/models.md
+Result:    PASS - data/questions.jsonl = 60 rows, balanced 20/role & 12/category
+           (48 allowed / 12 forbidden); check_contracts PASS. generate.py verified
+           end-to-end + resumable on an 8-row smoke (smoke output deleted, not committed).
+           scripts/setup_lan_access.ps1 written in dry-run-by-default mode; NOT executed.
+Evidence:  data/questions.jsonl ; scripts/check_contracts.py ; scripts/generate.py
+Problems:  none  | Fix: -
+Blocked:   Full 360 corpus run gated on (a) your approval and (b) Member B's authoritative
+           db/schema_for_prompt.md. W4 gated on MAC_IP + approval + Public->Private.
 Commit:    (pending)

@@ -82,6 +82,34 @@ Python 3.12 per decision #1.
 
 ---
 
+---
+
+## W4 — LAN exposure runbook (prepared, NOT yet applied)
+
+**Needs before running:** the Mac's LAN IPv4 (`MAC_IP`) from Member B, plus your approval.
+This machine's current Wi-Fi profile is **Public** and must be **Private** for the rule.
+
+Automated by [scripts/setup_lan_access.ps1](../scripts/setup_lan_access.ps1). It:
+1. Checks the Wi-Fi profile is Private (switches it only with `-SetPrivate`).
+2. Sets user env var `OLLAMA_HOST=0.0.0.0:11434` and restarts Ollama.
+3. Adds **one** inbound rule — TCP 11434 from `MAC_IP` only, **Private** profile only.
+
+```powershell
+# Preview (no changes):
+.\scripts\setup_lan_access.ps1 -MacIp <MAC_IP>
+# Apply after approval (also flips Public->Private):
+.\scripts\setup_lan_access.ps1 -MacIp <MAC_IP> -SetPrivate -Apply
+```
+
+**Security:** the Ollama API is unauthenticated — expose it only to the Mac on a trusted
+Private network. Never port-forward on the router; never use on public Wi-Fi. No rule is
+added for Public/Domain profiles. Remove with
+`Remove-NetFirewallRule -DisplayName "Ollama-Mac-only"`.
+
+Member B then runs `make verify-link` on the Mac to confirm `api/tags` lists both models.
+
+---
+
 ## How to restart / undo (reference)
 - Ollama runs as a background service after install; `ollama list` confirms it.
 - Remove an env var: `[Environment]::SetEnvironmentVariable('OLLAMA_MAX_LOADED_MODELS',$null,'User')`.
