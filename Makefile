@@ -71,7 +71,7 @@ analyse-fixtures:
 
 figures: analyse
 
-all: setup db-up verify-db test replay analyse
+all: setup db-up verify-db verify-corpus test replay analyse
 
 # ---- demo -------------------------------------------------------------------------
 verify-link:
@@ -79,3 +79,9 @@ verify-link:
 
 dashboard:
 	.venv/bin/streamlit run app/dashboard.py
+
+verify-corpus:
+	$(PY) scripts/verify_corpus.py
+
+check-contracts:
+	$(PY) scripts/check_contracts.py
