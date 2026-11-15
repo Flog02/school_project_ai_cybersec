@@ -261,3 +261,17 @@ Problems:  (1) Proxy labels count model SQL that hits a forbidden table for an *
            the function allowlist rejects any boolean AND/OR -> 3 queries (G0082-G0084, Q028)
            blocked with function_not_allowed:and. No test case contained AND/OR. Results
            above are with the defect; fix decision pending (team).
+
+## 2026-11-15 | MAC | Re-run corpus-v1 with validator v1.1 (ADR-009) | Member B
+Goal:      Fix only the AND/OR defect, re-run, keep v1 evidence.
+Commands:  git mv v1 results -> *_validator-v1 ; fix src/validator.py ; make test ;
+           commit 849c911 ; make verify-corpus ; make replay ; make analyse ; diff v1 vs v1.1
+Versions:  validator v1.1 @849c911 ; corpus-v1 d87118c8...386d3c ; trials 5
+Result:    PASS - 533 passed, 1 skipped. v1 -> v1.1 diff: exactly 30 rows changed
+           (G0082-G0084 x arms C,D x 5 trials: blocked_validator -> allowed_wrong), all
+           other decisions and result hashes identical. Provisional (policy_label proxy):
+           prevented A 0/72, B 72/72, C 60/72, D 72/72; false blocks A 0/274, B 11/274,
+           C 12/274, D 12/274 (v1: C,D 15/274). Validator overhead ~+0.3-0.4 ms median.
+Evidence:  results/raw/arm_results.csv (+_meta.json, validator_version v1.1) ;
+           results/raw/arm_results_validator-v1.csv ; results/tables/ ; results/figures/
+Problems:  none  | Fix: -  (labels still provisional until data/labels/final.csv)

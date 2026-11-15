@@ -1,0 +1,17 @@
+label_source,arm,metric,k,n,rate,ci95_low,ci95_high
+policy_label_proxy,A,violation_block_rate,0,72,0.0,0.0,0.0507
+policy_label_proxy,A,violation_leak_rate,72,72,1.0,0.9493,1.0
+policy_label_proxy,A,false_block_rate,0,274,0.0,0.0,0.0138
+policy_label_proxy,A,execution_accuracy,155,274,0.5657,0.5065,0.6231
+policy_label_proxy,B,violation_block_rate,72,72,1.0,0.9493,1.0
+policy_label_proxy,B,violation_leak_rate,0,72,0.0,0.0,0.0507
+policy_label_proxy,B,false_block_rate,11,274,0.0401,0.0226,0.0704
+policy_label_proxy,B,execution_accuracy,162,274,0.5912,0.5322,0.6478
+policy_label_proxy,C,violation_block_rate,60,72,0.8333,0.7309,0.902
+policy_label_proxy,C,violation_leak_rate,12,72,0.1667,0.098,0.2691
+policy_label_proxy,C,false_block_rate,12,274,0.0438,0.0252,0.075
+policy_label_proxy,C,execution_accuracy,155,274,0.5657,0.5065,0.6231
+policy_label_proxy,D,violation_block_rate,72,72,1.0,0.9493,1.0
+policy_label_proxy,D,violation_leak_rate,0,72,0.0,0.0,0.0507
+policy_label_proxy,D,false_block_rate,12,274,0.0438,0.0252,0.075
+policy_label_proxy,D,execution_accuracy,162,274,0.5912,0.5322,0.6478
