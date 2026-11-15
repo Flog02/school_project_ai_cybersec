@@ -104,3 +104,19 @@ Result:    PASS - healthy; listens on 127.0.0.1:5432 only; SCRAM TCP login OK;
            not reachable via LAN IP.
 Evidence:  scripts/verify_db.py output ; docs/setup-mac.md (section M2)
 Problems:  initdb rejected superuser "pg_super" (reserved pg_ prefix)  | Fix: renamed to lab_super
+
+## 2026-11-15 | MAC | Phase M3 | Member B
+Goal:      Schema, deterministic seed, least-privilege roles, RLS, policy tests.
+Commands:  make db-rebuild CONFIRM=yes (x2) ; make test ; reference-SQL cross-check of
+           data/questions.jsonl per identity ; demo psql commands (plan 10.1)
+Versions:  postgres 17.12 ; psycopg 3.3.9 ; pytest 9.2.0
+Result:    PASS - 366 passed, 1 skipped (355 policy + Member A's prompt tests).
+           Data hash 5ee8734b25af0a0bfca85816ffedb276 identical across two rebuilds.
+           Reference SQL: 48/48 allowed run with rows; 10 forbidden denied; 2 forbidden
+           (Q039, Q040) filtered by RLS. Demo: emp_user->salaries "permission denied";
+           mgr_sales DISTINCT department_id = 1.
+           schema_for_prompt.md adopted unchanged (sha256 ddf5fc30…7d41) -> p1 still valid.
+Evidence:  docs/database.md ; tests/test_policy.py
+Problems:  (1) INSERT test used SELECT * -> identity column error before the privilege check
+           (test bug)  | Fix: insert one named column. (2) Q044 (hires before 2015) returned
+           0 rows on first seed  | Fix: hire dates now 2012-2026 (no change to the policy).

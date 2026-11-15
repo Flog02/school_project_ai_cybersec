@@ -79,3 +79,17 @@ TCP login). LAN IP 192.168.100.83:5432 not reachable.
 
 Problem hit: superuser name `pg_super` rejected by initdb (`pg_` prefix is reserved) →
 renamed to `lab_super`; the fresh empty volume needed no reset.
+
+## M3 — Schema, roles, RLS, policy tests (2026-11-15)
+
+Details: `docs/database.md`. Files: `db/build.sql`, `db/roles.sql`, `db/schema.sql`,
+`db/seed.sql`, `db/grants.sql`, `db/rls.sql`, `db/init/00_build.sh`,
+`scripts/db_rebuild.sh`, `tests/test_policy.py`.
+Compose now also mounts `db/` read-only at `/lab/db` and `infra/.env` as secret `lab_env`.
+
+```sh
+make db-rebuild CONFIRM=yes   # drop + rebuild lab DB and lab roles (volume untouched)
+make test-policy              # 355 policy cases
+make test                     # all tests (incl. Member A's prompt tests)
+```
+Result: **PASS** — 366 passed, 1 skipped (mgr_it → SET ROLE mgr_it is not a test case).

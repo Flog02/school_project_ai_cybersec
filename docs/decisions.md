@@ -41,3 +41,21 @@ support 3.13.
 
 **Consequences.** `requirements-mac.lock` is frozen against 3.13. Declared in the paper's
 method together with ADR-005.
+
+---
+
+## ADR-007 — Role and RLS implementation details (Member B, refines plan Section 5)
+**Date:** 2026-11-15 · **Machine:** Mac (Member B) · **Status:** Proposed (review by Member A)
+
+1. **Privileges granted directly to each login; no group roles, no memberships.** Makes
+   `SET ROLE` impossible (not just useless) and keeps `NOINHERIT` meaningful.
+2. **`lab_baseline` has BYPASSRLS.** Arm A means "no RLS"; with FORCE RLS on `orders`
+   the baseline would otherwise see 0 rows. It still has SELECT only.
+3. **Managers have SELECT on `manager_scope`, limited by RLS to their own row.** The
+   orders policy subquery runs with the caller's privileges, so it needs this.
+4. **Five manager logins** (`mgr_sales`, `mgr_it`, `mgr_hr`, `mgr_finance`, `mgr_ops`) —
+   one per department, as the plan says; the question set uses four of them.
+5. **Bootstrap superuser is `lab_super`** (`pg_` prefix is reserved by PostgreSQL). It is
+   used only for container init and as ground truth in tests, never for generated SQL.
+6. **Per-role defaults** read-only + `statement_timeout=3s` as an extra layer; the executor
+   (M4) still sets READ ONLY + timeout per transaction.
