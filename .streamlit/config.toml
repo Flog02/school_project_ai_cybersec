@@ -7,3 +7,11 @@ headless = true
 [browser]
 gatherUsageStats = false
 serverAddress = "127.0.0.1"
+
+[theme]
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f8fa"
+textColor = "#1f2328"
+font = "sans serif"

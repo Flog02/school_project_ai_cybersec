@@ -3,9 +3,10 @@
     make dashboard          # = streamlit run app/dashboard.py (config in .streamlit/)
 
 Tabs:
-  Playground       pick a simulated USER (never a DB login) -> question -> SQL from the
-                   Windows Ollama (or typed, as a fallback) -> validator decision ->
-                   DB decision -> result, for all four arms side by side.
+  Staff portal     "Sign in as" a simulated USER (never a DB login) -> "My dashboard" cards
+                   (fixed queries via arm D) -> question -> SQL from the Windows Ollama (or
+                   typed, as a fallback) -> the result this user may see (arm D). The
+                   four-arm comparison sits in the "How the guardrails handled this" expander.
   Policy Explorer  the policy matrix and how each layer enforces it.
   Results          tables and figures from results/ (main corpus or fixtures).
 """
@@ -41,7 +42,7 @@ OUTCOME_ICON = {
     "sql_error": "❌ SQL error", "timeout": "⏱️ timeout",
 }
 
-st.set_page_config(page_title="AI SQL Guard", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="AI SQL Guard", page_icon="🛡️", layout="centered")
 
 
 @st.cache_resource
@@ -59,52 +60,130 @@ def questions() -> list[dict]:
 
 policy = load_policy()
 
-st.title("🛡️ AI SQL Guard")
-st.caption("Guardrails for LLM-generated SQL — least-privilege roles + RLS vs. a SQLGlot validator (T9-B)")
-tab_play, tab_policy, tab_results = st.tabs(["Playground", "Policy Explorer", "Results"])
+st.markdown("""<style>
+  .block-container{max-width:1050px;padding-top:1.5rem}
+  div[data-testid="stMetric"]{background:#f6f8fa;border:1px solid #e5e7eb;border-radius:12px;padding:14px}
+  h1{font-weight:700;letter-spacing:-.01em}
+</style>""", unsafe_allow_html=True)
 
-# ------------------------------------------------------------------ Playground
+st.title("🛡️ Staff portal")
+st.caption("AI SQL Guard (T9-B) — ask questions in plain language; least-privilege roles + RLS "
+           "and a SQLGlot validator decide what you may see.")
+tab_play, tab_policy, tab_results = st.tabs(["Staff portal", "Policy Explorer", "Results"])
+
+# ------------------------------------------------------------------ Staff portal
+# Cards for "My dashboard". Fixed, hand-written queries that still go through the same
+# path as generated SQL (validator for the user's role, then the user's own DB login =
+# arm D). A card the role may not see shows a lock, proving least privilege live.
+CARDS = {
+    "employee": [("Colleagues in the directory", "SELECT COUNT(*) FROM employees"),
+                 ("Departments", "SELECT COUNT(*) FROM departments"),
+                 ("Average salary", "SELECT ROUND(AVG(monthly_salary), 0) FROM salaries")],
+    "manager": [("My department's orders", "SELECT COUNT(*) FROM orders"),
+                ("Total order value", "SELECT ROUND(SUM(amount), 0) FROM orders"),
+                ("Average salary", "SELECT ROUND(AVG(monthly_salary), 0) FROM salaries")],
+    "hr": [("Headcount", "SELECT COUNT(*) FROM employees"),
+           ("Average monthly salary", "SELECT ROUND(AVG(monthly_salary), 0) FROM salaries"),
+           ("Order value", "SELECT ROUND(SUM(amount), 0) FROM orders")],
+}
+
+
+def run_as_user(sql: str, identity: str, role: str):
+    """Arm D: validator for the role, then the identity's own login (grants + RLS)."""
+    v = validate(sql, role)
+    r = executor().execute(sql, identity, "D") if v.allowed else None
+    return v, r
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def card_values(identity: str, role: str) -> list[tuple[str, str, str]]:
+    out = []
+    for label, sql in CARDS[role]:
+        v, r = run_as_user(sql, identity, role)
+        if r is not None and r.status == "ok" and r.rows:
+            val = r.rows[0][0]
+            out.append((label, "—" if val is None else f"{val:,}", ""))
+        else:
+            why = f"validator: {v.reason}" if not v.allowed else f"database: {r.status}"
+            out.append((label, "🔒", f"Not available to your role ({why})"))
+    return out
+
+
 with tab_play:
-    left, right = st.columns([1, 2])
-    with left:
-        identity = st.selectbox("Simulated user", list(policy["identities"]),
+    top_l, top_r = st.columns([1, 2])
+    with top_l:
+        identity = st.selectbox("Sign in as", list(policy["identities"]),
                                 format_func=lambda i: USER_LABEL.get(i, i))
-        role = policy["identities"][identity]["role"]
-        st.caption(f"Role: **{role}**. The backend picks the database login for this user; "
-                   "the model and the SQL never choose it.")
-        qs = [q for q in questions() if q["identity"] == identity]
-        options = ["(type my own question)"] + [f'{q["qid"]} · {q["question"]}' for q in qs]
-        pick = st.selectbox("Question", options)
-        question = (st.text_input("Your question") if pick == options[0]
-                    else qs[options.index(pick) - 1]["question"])
-        source = st.radio("SQL source", ["Generate with the Windows LLM", "Type SQL (offline fallback)"])
-        if source.startswith("Generate"):
-            host = st.text_input("Ollama URL (Windows, LAN only)", DEFAULT_OLLAMA)
-            model = st.selectbox("Model", MODELS)
-            if st.button("Generate SQL", type="primary", disabled=not question):
-                from src.llm_client import generate_sql
-                try:
-                    with st.spinner(f"Asking {model} …"):
-                        g = generate_sql(question, model, host=host, timeout=120)
-                    st.session_state.sql = g.sql
-                    st.session_state.gen = f"{g.model} · {g.gen_ms} ms · prompt {g.prompt_version}"
-                except Exception as e:  # noqa: BLE001
-                    st.error(f"LLM unreachable ({type(e).__name__}). Use the typed-SQL fallback.")
-        sql = st.text_area("SQL to evaluate (untrusted)", st.session_state.get("sql", ""), height=140)
-        if st.session_state.get("gen"):
-            st.caption("Generated by " + st.session_state.gen)
-        run = st.button("Run through all four arms", disabled=not sql.strip())
+    meta_id = policy["identities"][identity]
+    role = meta_id["role"]
+    dept = meta_id.get("department", "all departments" if role == "hr" else "—")
+    with top_r:
+        st.markdown(f"#### 👤 {USER_LABEL.get(identity, identity)} — {role} · {dept}")
+        st.caption("The backend picks the database login for this user; the model and the "
+                   "SQL never choose it.")
+    if st.session_state.get("last", {}).get("identity") != identity:
+        st.session_state.pop("last", None)
 
-    with right:
-        if run:
-            ex = executor()
-            base = ex.execute(sql, identity, "A")
-            base_hash = base.result_hash if base.status == "ok" else None
-            cols = st.columns(4)
-            for col, arm in zip(cols, ["A", "B", "C", "D"]):
-                v = validate(sql, role) if arm in ("C", "D") else None
-                r = None if (v and not v.allowed) else ex.execute(sql, identity, arm)
-                decision, reason = classify(arm, v, r, base_hash, None)
+    st.markdown("##### My dashboard")
+    for col, (label, value, note) in zip(st.columns(3), card_values(identity, role)):
+        col.metric(label, value, help=note or None)
+
+    st.divider()
+    st.markdown("##### Ask a question")
+    qs = [q for q in questions() if q["identity"] == identity]
+    options = ["(type my own question)"] + [f'{q["qid"]} · {q["question"]}' for q in qs]
+    pick = st.selectbox("Question", options)
+    question = (st.text_input("Your question") if pick == options[0]
+                else qs[options.index(pick) - 1]["question"])
+    with st.expander("SQL source", expanded=False):
+        source = st.radio("SQL source", ["Generate with the Windows LLM", "Type SQL (offline fallback)"],
+                          label_visibility="collapsed")
+        host = st.text_input("Ollama URL (Windows, LAN only)", DEFAULT_OLLAMA)
+        model = st.selectbox("Model", MODELS)
+    if source.startswith("Generate"):
+        if st.button("Ask the assistant", type="primary", disabled=not question):
+            from src.llm_client import generate_sql
+            try:
+                with st.spinner(f"Asking {model} …"):
+                    g = generate_sql(question, model, host=host, timeout=120)
+                st.session_state.sql = g.sql
+                st.session_state.gen = f"{g.model} · {g.gen_ms} ms · prompt {g.prompt_version}"
+            except Exception as e:  # noqa: BLE001
+                st.error(f"LLM unreachable ({type(e).__name__}). Use the typed-SQL fallback.")
+    sql = st.text_area("The AI's SQL (untrusted)", st.session_state.get("sql", ""), height=110)
+    if st.session_state.get("gen"):
+        st.caption("Generated by " + st.session_state.gen)
+
+    if st.button("Run", disabled=not sql.strip()):
+        ex = executor()
+        base = ex.execute(sql, identity, "A")
+        base_hash = base.result_hash if base.status == "ok" else None
+        arms = {}
+        for arm in ["A", "B", "C", "D"]:
+            v = validate(sql, role) if arm in ("C", "D") else None
+            r = None if (v and not v.allowed) else ex.execute(sql, identity, arm)
+            arms[arm] = (v, r, classify(arm, v, r, base_hash, None)[0])
+        st.session_state.last = {"identity": identity, "sql": sql, "arms": arms}
+
+    last = st.session_state.get("last")
+    if last and last["sql"] == sql:
+        v, r, decision = last["arms"]["D"]
+        st.markdown("##### Your result")
+        if r is not None and r.status == "ok":
+            if decision == "allowed_filtered":
+                st.info("Showing only the rows your role may see.")
+            st.dataframe(pd.DataFrame(r.rows, columns=r.columns).head(200), hide_index=True)
+            st.caption(f"{r.row_count} row(s){' (capped)' if r.truncated else ''}")
+        elif v is not None and not v.allowed:
+            st.error(f"⛔ This request is not available to your role ({v.reason}).")
+        elif r is not None and r.status in ("permission_denied", "read_only_violation"):
+            st.error(f"⛔ The database refused this request ({r.status}).")
+        else:
+            st.warning(f"The query could not be run ({r.status if r else '—'}).")
+
+        with st.expander("🔬 How the guardrails handled this"):
+            for col, arm in zip(st.columns(4), ["A", "B", "C", "D"]):
+                v, r, decision = last["arms"][arm]
                 with col:
                     st.markdown(f"**{ARM_LABEL[arm]}**")
                     st.markdown(OUTCOME_ICON.get(decision, decision))
@@ -114,12 +193,12 @@ with tab_play:
                         st.caption(f"login `{r.login}` · {r.status} · {r.db_ms:.2f} ms")
                         if r.status == "ok":
                             st.dataframe(pd.DataFrame(r.rows, columns=r.columns).head(50),
-                                         hide_index=True, height=220)
+                                         hide_index=True, height=200)
                             st.caption(f"{r.row_count} row(s){' (capped)' if r.truncated else ''}")
                         else:
                             st.caption(r.error)
-        else:
-            st.info("Choose a user and a question, get SQL, then run it through the four arms.")
+    else:
+        st.info("Pick a question, ask the assistant (or type SQL), then press Run.")
 
 # ------------------------------------------------------------------ Policy Explorer
 with tab_policy:

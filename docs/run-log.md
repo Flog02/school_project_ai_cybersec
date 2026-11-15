@@ -287,3 +287,12 @@ Result:    PASS - scripts/label_helper.py (build/finalize/kappa) + docs/labellin
 Evidence:  scripts/label_helper.py ; docs/labelling.md
 Problems:  none  | Fix: -
 Commit:    (pending)
+
+## 2026-11-15 — Mac (Member B) — M6 dashboard polish ("staff portal")
+- Merged origin/member-a (0b33f30, labelling helper) fast-forward.
+- app/dashboard.py: Playground reframed as "Staff portal" (Sign in as, profile header, My dashboard
+  metric cards via arm D, result = arm D, four-arm comparison in an expander). Pipeline, validator,
+  executor and login selection unchanged. .streamlit/config.toml: light theme; still 127.0.0.1.
+- Check: streamlit AppTest per identity — emp_user 60 / 5 / 🔒 salary; hr_user 60 / 4,685 / 🔒 orders;
+  mgr_sales 100 orders / 262,148; mgr_it 100 / 258,191 (RLS-scoped); `SELECT * FROM salaries` as
+  manager → blocked (table_not_allowed:salaries). make test: 533 passed, 1 skipped.

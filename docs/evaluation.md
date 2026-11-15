@@ -85,9 +85,15 @@ the pipeline; they are **not** study results.
 ## Dashboard — `app/dashboard.py` (`make dashboard`)
 
 Streamlit bound to 127.0.0.1:8501 (`.streamlit/config.toml`, usage stats off).
-- **Playground:** pick a *simulated user* (never a DB login) and a question → SQL from the
-  Windows Ollama (only the two approved local models are offered) or typed SQL (offline
-  fallback) → all four arms side by side: decision, validator reason, login used, rows.
+- **Staff portal:** "Sign in as" a *simulated user* (never a DB login) → profile header
+  (role · department) → **My dashboard**: 3 metric cards from fixed queries run through
+  arm D (validator for the role + the user's own login). A card the role may not see shows
+  🔒 (e.g. an employee's "Average salary"); a manager's order cards are RLS-scoped to their
+  department → question → SQL from the Windows Ollama (only the two approved local models)
+  or typed SQL (offline fallback) → the result this user may see (arm D). The four-arm
+  comparison (decision, validator reason, login, rows) is in the expander
+  "🔬 How the guardrails handled this".
+- Light theme (`.streamlit/config.toml`, primary #2a78d6 = figure hue), small CSS for cards.
 - **Policy Explorer:** policy matrix from `policies/access_policy.yaml` + how each layer
   enforces it.
 - **Results:** summary table, figures, latency table; warns while labels are provisional.
