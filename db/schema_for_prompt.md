@@ -1,14 +1,3 @@
-<!--
-DRAFT (Member A). Authoritative owner of this file is Member B (Mac), per the plan
-(db/schema_for_prompt.md "written by B"). This draft is derived from the Week-0 agreed
-schema (plan Section 5) so Member A's prompt + generation pipeline can be built and
-benchmarked before the Mac side publishes its version. RECONCILE ON MERGE: if Member B's
-schema differs, B's version wins and prompt_version bumps.
-
-Only the business tables the model is allowed to reason about are shown here. Internal
-tables (manager_scope, audit_events) are intentionally NOT exposed to the model.
--->
-
 # Database schema (read-only)
 
 You write SQL for a PostgreSQL database with these tables. You may only read data.

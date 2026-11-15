@@ -121,6 +121,20 @@ Problems:  (1) INSERT test used SELECT * -> identity column error before the pri
            (test bug)  | Fix: insert one named column. (2) Q044 (hires before 2015) returned
            0 rows on first seed  | Fix: hire dates now 2012-2026 (no change to the policy).
 
+## 2026-11-15 | WINDOWS | Prompt p2 + ADR-007 review | Member A
+Goal:      Act on Member B's M3 review: remove leaked DRAFT comment from the prompt schema,
+           bump prompt_version p1->p2 before the 360 run; review/accept ADR-007.
+Commands:  git merge --ff-only origin/member-b ; pytest tests/test_prompt.py ;
+           sha256 of db/schema_for_prompt.md (git blob)
+Versions:  prompt_version p2 ; schema SHA p1 ddf5fc30…7d41 -> p2 cf79563b…3aed
+Result:    PASS - 14/14 prompt tests green (added a no-leaked-comment regression test).
+           DRAFT HTML banner removed from db/schema_for_prompt.md; schema content unchanged
+           (matches live DB per B). ADR-008 records the bump. ADR-007 reviewed -> Accepted
+           (notes in decisions.md). Synced member-a to Member B's M3 (ff).
+Evidence:  docs/decisions.md (ADR-007 review, ADR-008) ; docs/prompting.md ; tests/test_prompt.py
+Problems:  none  | Fix: -
+Commit:    (pending)
+
 ## 2026-11-15 | MAC | Phase M4 | Member B
 Goal:      SQLGlot validator, safe executor, >=40 validator tests, seed fixtures.
 Commands:  make test ; python -m src.validator --role employee "SELECT * FROM salaries" ;

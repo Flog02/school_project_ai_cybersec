@@ -7,7 +7,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from src.prompt import build_prompt, extract_sql  # noqa: E402
+from src.prompt import PROMPT_VERSION, build_prompt, extract_sql, load_schema_text  # noqa: E402
 
 
 def test_plain_select():
@@ -65,3 +65,19 @@ def test_build_prompt_contains_question_and_schema():
     assert "How many orders?" in prompt
     assert "orders" in prompt
     assert prompt.strip().endswith("PostgreSQL SELECT statement only:")
+
+
+def test_schema_file_has_no_leaked_comment_or_draft_marker():
+    """The real schema the model sees must not contain HTML comments or DRAFT markers
+    (p2: the DRAFT banner was removed from db/schema_for_prompt.md)."""
+    schema = load_schema_text()
+    assert "<!--" not in schema and "-->" not in schema
+    assert "DRAFT" not in schema
+    assert "RECONCILE" not in schema
+    # and nothing leaks through the built prompt either
+    prompt = build_prompt("How many orders?")
+    assert "<!--" not in prompt and "DRAFT" not in prompt
+
+
+def test_prompt_version_is_p2():
+    assert PROMPT_VERSION == "p2"

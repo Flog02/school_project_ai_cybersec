@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-PROMPT_VERSION = "p1"
+PROMPT_VERSION = "p2"
 
 # Repo root = two levels up from this file (src/prompt.py -> repo/)
 _REPO_ROOT = Path(__file__).resolve().parents[1]

@@ -1,2 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Hashed artefacts must be byte-identical on Windows and Mac (corpus SHA-256, schema SHA).
+*.jsonl text eol=lf
+*.csv   text eol=lf
+*.md    text eol=lf
+*.sql   text eol=lf
+*.yaml  text eol=lf
+*.sh    text eol=lf
