@@ -275,3 +275,15 @@ Result:    PASS - 533 passed, 1 skipped. v1 -> v1.1 diff: exactly 30 rows change
 Evidence:  results/raw/arm_results.csv (+_meta.json, validator_version v1.1) ;
            results/raw/arm_results_validator-v1.csv ; results/tables/ ; results/figures/
 Problems:  none  | Fix: -  (labels still provisional until data/labels/final.csv)
+
+## 2026-11-15 | WINDOWS | Week-3 labelling setup | Member A
+Goal:      Prepare independent labelling of the 360-query corpus (not done by the AI).
+Commands:  python scripts/label_helper.py build
+Versions:  n/a (tooling)
+Result:    PASS - scripts/label_helper.py (build/finalize/kappa) + docs/labelling.md added;
+           data/labels/labels_A_worksheet.csv generated (360 rows, judgment columns blank,
+           git-ignored). Worksheet deliberately excludes arm_results (independent ground
+           truth). Human (Member A) fills compliant/valid/correct; finalize -> labels_A.csv.
+Evidence:  scripts/label_helper.py ; docs/labelling.md
+Problems:  none  | Fix: -
+Commit:    (pending)

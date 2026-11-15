@@ -25,3 +25,6 @@ Thumbs.db
 #  so DO NOT ignore results/. Only transient caches below.)
 *.log
 scratch_*
+
+# Intermediate labelling worksheets (the committed artifacts are labels_A/B.csv + final.csv)
+data/labels/*_worksheet.csv
