@@ -42,4 +42,17 @@ Result:    PASS - 2 models in `ollama list` with digests recorded in docs/models
            Smoke: qwen2.5-coder produced `SELECT COUNT(*) FROM orders;` in 7.46 s (CPU).
 Evidence:  docs/models.md
 Problems:  none  | Fix: -
+Commit:    b9af278
+
+## 2026-11-15 | WINDOWS | Phase W3 | Member A
+Goal:      Prompt (p1), LLM client, SQL extraction + tests, benchmark both models.
+Commands:  pytest tests/test_prompt.py ; python scripts/bench_models.py
+Versions:  prompt_version p1 ; temperature 0.2 ; seed 101 ; models as in docs/models.md
+Result:    PASS - 12/12 unit tests green; bench_windows.csv = 20 rows; all 20 generations
+           produced valid SELECTs. qwen2.5-coder:1.5b median 3.46s / p95 9.10s;
+           llama3.2:3b median 3.85s / p95 15.88s -> ~21-23 min projected per model for 360.
+Evidence:  results/raw/bench_windows.csv ; pytest output
+Problems:  peak_ram_mb via psutil is a lower bound (Ollama runs inference in a child
+           process the name filter may not fully capture). Not blocking.  | Fix: revisit if
+           memory headroom becomes a concern before the full run.
 Commit:    (pending)

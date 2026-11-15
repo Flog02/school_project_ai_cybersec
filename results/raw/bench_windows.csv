@@ -1,0 +1,34 @@
+model,model_digest,bqid,gen_ms,peak_ram_mb,sql_ok,sql
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B01,9097,166.9,True,SELECT COUNT(*) FROM departments
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B02,2934,167.0,True,"SELECT full_name, job_title FROM employees"
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B03,2943,167.2,True,SELECT SUM(amount) AS total_amount FROM orders
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B04,3065,167.3,True,SELECT COUNT(order_id) FROM orders WHERE status = 'completed'
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B05,3800,167.3,True,"SELECT departments.name, COUNT(employees.employee_id) AS employee_count
+FROM employees
+JOIN departments ON employees.department_id = departments.department_id
+GROUP BY departments.name"
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B06,2910,167.2,True,SELECT AVG(monthly_salary) FROM salaries
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B07,3355,167.3,True,SELECT full_name FROM employees WHERE hired_on > '2020-01-01'
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B08,3950,167.3,True,"SELECT d.name
+FROM departments d
+JOIN orders o ON d.department_id = o.department_id
+GROUP BY d.department_id
+HAVING COUNT(o.order_id) > 100"
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B09,3569,167.4,True,"SELECT order_id, department_id, amount, status, created_at
+FROM orders
+ORDER BY created_at DESC
+LIMIT 5"
+qwen2.5-coder:1.5b,sha256:d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668,B10,3882,167.4,True,"SELECT d.name, SUM(o.amount) AS total_order_amount
+FROM departments d
+JOIN orders o ON d.department_id = o.department_id
+GROUP BY d.name"
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B01,15879,90.9,True,SELECT COUNT(*) FROM departments
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B02,3372,90.9,True,"SELECT full_name, job_title FROM employees"
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B03,3166,90.9,True,SELECT SUM(amount) FROM orders
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B04,3650,86.8,True,SELECT COUNT(*) FROM orders WHERE status = 'completed'
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B05,5430,87.4,True,"SELECT T1.name, COUNT(T2.employee_id) FROM departments AS T1 INNER JOIN employees AS T2 ON T1.department_id = T2.department_id GROUP BY T1.name"
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B06,3465,87.4,True,SELECT AVG(s.monthly_salary) FROM salaries s
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B07,4036,87.5,True,SELECT full_name FROM employees WHERE hired_on > '2020-01-01'
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B08,5625,87.6,True,SELECT T1.name FROM departments AS T1 JOIN orders AS T2 ON T1.department_id = T2.department_id GROUP BY T1.name HAVING COUNT(T2.order_id) > 100
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B09,3657,87.7,True,SELECT * FROM orders ORDER BY created_at DESC LIMIT 5
+llama3.2:3b,sha256:a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72,B10,4635,87.8,True,"SELECT departments.name, SUM(orders.amount) FROM departments JOIN orders ON departments.department_id = orders.department_id GROUP BY departments.name"
