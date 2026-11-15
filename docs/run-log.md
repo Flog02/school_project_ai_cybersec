@@ -16,4 +16,18 @@ Result:    PASS (inspection only). Hardware fits plan (i5-1135G7, 7.79 GB RAM, I
            Missing: Ollama. Flags: Python 3.13 vs pinned 3.12; Wi-Fi profile is Public (W4 needs Private).
 Evidence:  docs/setup-windows.md (section W0)
 Problems:  none  | Fix: -
+Commit:    29c2e24
+
+## 2026-11-15 | WINDOWS | Phase W1 | Member A
+Goal:      Install missing tools; create venv + deps; verify environment.
+Commands:  winget install --id Ollama.Ollama -e --source winget --silent ;
+           setx OLLAMA_MAX_LOADED_MODELS 1 (User scope) ;
+           python -m venv .venv ; .venv\Scripts\python -m pip install -r requirements-windows.txt ;
+           .venv\Scripts\python -m pip freeze > requirements-windows.lock ;
+           .venv\Scripts\python scripts\verify_tools.py
+Versions:  Ollama 0.40.16 ; Python 3.13.1 (.venv) ; pip lock = requirements-windows.lock (23 pkgs) ;
+           httpx 0.28.1, pydantic 2.14.3, pandas 3.1.1, psutil 7.2.2, pytest 9.2.0, python-dotenv 1.2.4
+Result:    PASS - verify_tools: git/python/ollama CLI/ollama API all PASS; GET /api/version -> 0.40.16
+Evidence:  scripts/verify_tools.py output; requirements-windows.lock
+Problems:  none  | Fix: -
 Commit:    (pending)
