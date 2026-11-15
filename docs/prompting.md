@@ -8,7 +8,8 @@ text** + **question**, asking for exactly one PostgreSQL SELECT, SQL only.
 comment) was being sent to the model verbatim. It was removed so the model sees only the
 real schema. Content of the schema (tables/columns) is unchanged and matches the live DB.
 - schema SHA-256 (p1, with comment): `ddf5fc30a5a52c09dd17130326ee614d084c7f6bc477266360fdfc18fd317d41`
-- schema SHA-256 (p2, comment removed): `cf79563bb465cf0c918a614995318e7f8f4a4c9b0fb8bbcd6c2130c06c9f3aed`
+- schema SHA-256 (p2, comment removed): `fafbf5725c647f898f0d19baf92ca67c2fb8f1568902053b3d6fe0eb3ee7ef91`
+  (raw LF bytes of the git blob: `git show HEAD:db/schema_for_prompt.md | sha256sum`)
 
 The W3 benchmark numbers (p1) remain representative — removing a leading comment does not
 change timing. The **final 360 corpus** is generated under **p2**. See [ADR-008](decisions.md).

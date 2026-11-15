@@ -89,7 +89,8 @@ approved unchanged (SHA-256 `ddf5fc30…7d41`).
 **Decision.** Remove the DRAFT comment from `db/schema_for_prompt.md` and bump
 `PROMPT_VERSION` to `p2`. Generate the final 360-query corpus under p2.
 
-**Consequences.** New schema SHA-256 `cf79563b…3aed` (content otherwise identical). A
+**Consequences.** New schema SHA-256 `fafbf5725c647f898f0d19baf92ca67c2fb8f1568902053b3d6fe0eb3ee7ef91`
+(raw LF git-blob bytes, verified by Member B; content otherwise identical). A
 regression test (`tests/test_prompt.py::test_schema_file_has_no_leaked_comment_or_draft_marker`)
 now fails if any HTML comment/DRAFT marker reappears in the prompt. W3 benchmark timings
 (taken under p1) remain representative. Corpus rows record `prompt_version` so results stay

@@ -175,3 +175,26 @@ Problems:  (1) Windows Ollama answers the Mac BEFORE the Mac-only firewall rule 
            (4) Schema SHA cf79563b... in A's docs does not match the committed file
            (fafbf572...)  | Fix: asked Member A to recompute from git; .gitattributes now
            forces LF for hashed artefacts.
+
+## 2026-11-15 | WINDOWS | Fixes for M5-M7 review | Member A
+Goal:      Act on Member B's M5-M7 review: close Ollama LAN exposure, remove cloud model,
+           correct schema SHA, force LF in the corpus writer.
+Commands:  Get-NetFirewallRule -match ollama ; set OLLAMA_HOST=127.0.0.1 + restart ;
+           ollama rm glm-5.3-flash:cloud ; git merge --ff-only origin/member-b ;
+           python -c "sha256 of git show HEAD:db/schema_for_prompt.md" ; pytest tests/test_prompt.py
+Versions:  Ollama 0.40.16 ; prompt_version p2
+Result:    PARTIAL/PASS.
+           #1 SECURITY: found TWO broad inbound rules "ollama.exe" (Public, any source,
+              auto-created by Windows). Immediately rebound Ollama to 127.0.0.1 only
+              (verified listen = 127.0.0.1:11434), closing LAN exposure. Removal of the
+              broad rules + the scoped rule + Private profile need Administrator -> handed
+              to the user (elevated commands). Will re-bind to 0.0.0.0 after.
+           #2 Removed glm-5.3-flash:cloud (ollama list now shows only the 2 local models).
+           #3 Corrected schema SHA-256 -> fafbf5725c647f898f0d19baf92ca67c2fb8f1568902053b3d6fe0eb3ee7ef91
+              in docs/prompting.md and ADR-008 (my earlier cf79563b was a CRLF-piped artefact).
+           #4 generate.py now opens the corpus with newline="\n" (LF) so the Windows SHA
+              matches the Mac's check. 14/14 prompt tests green.
+Evidence:  docs/prompting.md ; docs/decisions.md (ADR-008) ; scripts/generate.py
+Problems:  Broad ollama.exe firewall rules still present until the user runs the elevated
+           removal.  | Fix: elevated commands provided; binding held at 127.0.0.1 meanwhile.
+Commit:    (pending)

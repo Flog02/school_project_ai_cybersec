@@ -105,7 +105,9 @@ def main() -> int:
 
     current_model = None
     written = 0
-    with OUT.open("a", encoding="utf-8") as out:
+    # newline="\n": force LF on every platform so the corpus SHA-256 computed on Windows
+    # equals the one the Mac checks (matches .gitattributes `*.jsonl eol=lf`).
+    with OUT.open("a", encoding="utf-8", newline="\n") as out:
         for i, t in enumerate(todo, 1):
             if current_model and t["model"] != current_model:
                 unload(current_model)
