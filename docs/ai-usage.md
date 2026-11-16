@@ -19,3 +19,6 @@ Record which AI tools were used for what, on which machine. Required by the assi
 | 2026-11-15 | Windows | Claude Code (Opus) | Week-3 labelling setup: wrote scripts/label_helper.py (build/finalize/kappa) + docs/labelling.md; generated the blank worksheet. Did NOT assign any labels (independent human ground truth). | Member A (pending) |
 - 2026-11-15 (Member B, Claude Code): restyled app/dashboard.py as a "staff portal" (layout, metric
   cards, theme) from Member A's hand-off; no change to guardrail logic. Reviewed and tested by B.
+- 2026-11-16 (Claude Code): drafted report-week2/report.tex (Week-2 progress report) from the plan,
+  repo docs and results/tables; numbers copied from the result CSVs, not generated. Author reviews
+  wording and verifies the references before submission.

@@ -296,3 +296,8 @@ Commit:    (pending)
 - Check: streamlit AppTest per identity — emp_user 60 / 5 / 🔒 salary; hr_user 60 / 4,685 / 🔒 orders;
   mgr_sales 100 orders / 262,148; mgr_it 100 / 258,191 (RLS-scoped); `SELECT * FROM salaries` as
   manager → blocked (table_not_allowed:salaries). make test: 533 passed, 1 skipped.
+
+## 2026-11-16 — Mac (Member B) — Week-2 progress report (draft)
+- Installed Tectonic 0.17.0 (`brew install tectonic`, approved) to build IEEE LaTeX.
+- report-week2/report.tex -> report.pdf: 2 pages, IEEEtran conference; RQs/hypotheses from plan 1.1;
+  numbers from results/tables (provisional labels); 13 references (6 peer-reviewed).
