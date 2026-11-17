@@ -22,3 +22,6 @@ Record which AI tools were used for what, on which machine. Required by the assi
 - 2026-11-16 (Claude Code): drafted report-week2/report.tex (Week-2 progress report) from the plan,
   repo docs and results/tables; numbers copied from the result CSVs, not generated. Author reviews
   wording and verifies the references before submission.
+- 2026-11-17 (Claude Code): wrote src/diagnostics.py, src/endpoints.py, tests/test_diagnostics.py,
+  scripts/setup_tailscale_access.ps1 (not executed), docs/remote-access.md and ADR-010; redesigned
+  app/dashboard.py (layout and error handling only, guardrail logic unchanged). Reviewed by the author.

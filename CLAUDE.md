@@ -9,7 +9,7 @@ Working rules
 Inspect first. Before any install, network/firewall change, model download, Docker volume removal or destructive command: show the exact plan and WAIT.
 Official sources only. Pin versions; update lock files.
 Secrets only in .env (git-ignored). Never print, log or commit them.
-PostgreSQL binds to 127.0.0.1 only. Ollama is reachable only from the Mac IP.
+PostgreSQL binds to 127.0.0.1 only. Ollama is reachable only from the Mac (its LAN IP at home, or its Tailscale IP from anywhere; ADR-010). Never port-forward 11434.
 Generated SQL is untrusted: never run it as owner_admin; always READ ONLY, with statement_timeout and row cap.
 Follow the data contracts in docs/contracts.md exactly.
 After each step run the phase check (make verify-*, pytest) and append to docs/run-log.md: date, device, phase, commands, versions, output, commit.

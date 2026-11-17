@@ -84,19 +84,33 @@ the pipeline; they are **not** study results.
 
 ## Dashboard — `app/dashboard.py` (`make dashboard`)
 
-Streamlit bound to 127.0.0.1:8501 (`.streamlit/config.toml`, usage stats off).
-- **Staff portal:** "Sign in as" a *simulated user* (never a DB login) → profile header
-  (role · department) → **My dashboard**: 3 metric cards from fixed queries run through
-  arm D (validator for the role + the user's own login). A card the role may not see shows
-  🔒 (e.g. an employee's "Average salary"); a manager's order cards are RLS-scoped to their
-  department → question → SQL from the Windows Ollama (only the two approved local models)
-  or typed SQL (offline fallback) → the result this user may see (arm D). The four-arm
-  comparison (decision, validator reason, login, rows) is in the expander
-  "🔬 How the guardrails handled this".
-- Light theme (`.streamlit/config.toml`, primary #2a78d6 = figure hue), small CSS for cards.
-- **Policy Explorer:** policy matrix from `policies/access_policy.yaml` + how each layer
-  enforces it.
-- **Results:** summary table, figures, latency table; warns while labels are provisional.
+Streamlit bound to 127.0.0.1:8501 (`.streamlit/config.toml`, usage stats off, minimal
+toolbar). Clean layout: plain text labels and colored status pills, few icons, sections in
+a fixed order, and equal-width columns.
+- **Header:** status pills for Database and Assistant (Connected / Unavailable, Online /
+  Offline / Not checked).
+- **Portal:** Account (sign in as a *simulated user*, never a DB login, and a profile card)
+  → Overview (3 cards from fixed queries run through arm D; "Restricted" when the role may
+  not see it; a manager's order cards are RLS-scoped) → Ask (question; SQL source, Connection
+  Automatic/Tailscale/Home LAN/Custom, model; Generate SQL / Run query) → Result (arm D),
+  with the four-arm comparison in "How each guardrail handled this".
+- **Policy:** policy matrix plus the three enforcement layers. **Results:** summary,
+  figures, latency; warns while labels are provisional.
+- **System status:** layered diagnostics from `src/diagnostics.py` (also `make diagnose`),
+  checked bottom-up; the first failing layer is the cause and the layers above it are
+  skipped. Database chain: Docker Desktop (running / paused / not running) → container
+  (missing / exited / paused / unhealthy / starting) → port 5432 → least-privilege login
+  (password rejected, missing .env; passwords are never shown). Assistant chain: Mac
+  network → Tailscale (VPN state; Windows peer online / last seen) or same-subnet check
+  for LAN URLs → name lookup → TCP 11434 (refused = laptop up but Ollama down; timeout =
+  laptop off/asleep or firewall; unreachable = wrong network) → Ollama `/api/version` →
+  model installed with the pinned digest. Generation errors (read timeout, HTTP 404 /
+  500 / out of memory, dropped connection, no SQL in the answer) are explained separately.
+  A troubleshooting table maps each situation to a fix.
+- **Never crashes:** with the DB down the Overview and Run are replaced by the diagnosis;
+  with the LLM down the error and the chain are shown, and typed SQL still works. A
+  connection lost mid-run clears the caches and re-diagnoses.
+- Tests: `tests/test_diagnostics.py` (every layer and error class, faked; no network/Docker).
 
 ## Link check — `scripts/verify_link.py` (`make verify-link WIN_IP=…`)
 

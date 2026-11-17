@@ -301,3 +301,17 @@ Commit:    (pending)
 - Installed Tectonic 0.17.0 (`brew install tectonic`, approved) to build IEEE LaTeX.
 - report-week2/report.tex -> report.pdf: 2 pages, IEEEtran conference; RQs/hypotheses from plan 1.1;
   numbers from results/tables (provisional labels); 13 references (6 peer-reviewed).
+
+## 2026-11-17 — Mac (Member B) — Remote LLM access (Tailscale) + diagnostics + dashboard redesign
+- Situation: Docker Desktop paused, Mac on another network (172.20.10.x), Windows asleep.
+- Added src/diagnostics.py (layered DB + LLM chains, error explanations), src/endpoints.py,
+  config/endpoints.env.example, `make diagnose`; verify_link prints a diagnosis on failure.
+- Added scripts/setup_tailscale_access.ps1 (dry-run default; NOT run, Windows not available)
+  and docs/remote-access.md; ADR-010; CLAUDE.md access rule updated.
+- app/dashboard.py redesigned (sections, status pills, System status tab, no crash when DB/LLM
+  down); .streamlit/config.toml toolbarMode=minimal. Guardrail logic unchanged.
+- Checks (real state): `make diagnose` → Docker "paused" (fix: Resume), LAN endpoint "not on the
+  Windows laptop's network" (fix: Tailscale). AppTest: no exceptions with the DB down and the LLM
+  unreachable; healthy path with a fake executor (cards, Restricted, salaries blocked).
+  pytest (DB-free suites): 170 passed, 1 skipped; 4 DB-dependent replay tests error while Docker is
+  paused (re-run make test after Resume). Tailscale NOT installed on either machine yet.

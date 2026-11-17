@@ -12,7 +12,7 @@ TRIALS   ?= 5
 
 .PHONY: all setup verify-tools db-up db-stop db-ps db-rebuild verify-db \
         test test-policy test-guardrails generate replay replay-fixtures \
-        analyse analyse-fixtures figures verify-link dashboard
+        analyse analyse-fixtures figures verify-link dashboard diagnose
 
 # ---- environment ------------------------------------------------------------------
 setup: .venv/bin/python
@@ -76,6 +76,10 @@ all: setup db-up verify-db verify-corpus test replay analyse
 # ---- demo -------------------------------------------------------------------------
 verify-link:
 	$(PY) scripts/verify_link.py
+
+# Layered diagnostics: Docker/DB and every Ollama endpoint (docs/remote-access.md)
+diagnose:
+	$(PY) -m src.diagnostics
 
 dashboard:
 	.venv/bin/streamlit run app/dashboard.py

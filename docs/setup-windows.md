@@ -84,7 +84,10 @@ Python 3.12 per decision #1.
 
 ---
 
-## W4 — LAN exposure runbook (prepared, NOT yet applied)
+## W4 — LAN exposure runbook
+
+> Superseded for use outside home: Tailscale access, see [remote-access.md](remote-access.md)
+> (`scripts/setup_tailscale_access.ps1`, ADR-010). The LAN rule below still works at home.
 
 **Needs before running:** the Mac's LAN IPv4 (`MAC_IP`) from Member B, plus your approval.
 This machine's current Wi-Fi profile is **Public** and must be **Private** for the rule.

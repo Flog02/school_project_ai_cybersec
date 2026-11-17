@@ -4,7 +4,8 @@ PASS when GET /api/tags on the Windows Ollama lists both approved models with th
 recorded in docs/models.md, and one generation returns a SELECT within the timeout.
 WARN (not FAIL) if extra models are exposed — especially cloud (remote) models.
 
-Run:  WIN_OLLAMA_URL=http://<WIN_IP>:11434 .venv/bin/python scripts/verify_link.py
+Run:  .venv/bin/python scripts/verify_link.py      (URL: WIN_OLLAMA_URL env, else the first
+      endpoint that answers from config/endpoints.env: Tailscale, then home LAN)
 """
 from __future__ import annotations
 
@@ -17,7 +18,27 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-HOST = os.environ.get("WIN_OLLAMA_URL", "http://192.168.100.3:11434")
+from src import diagnostics as dg  # noqa: E402
+from src.endpoints import endpoints  # noqa: E402
+
+
+def pick_host() -> str:
+    if os.environ.get("WIN_OLLAMA_URL"):
+        return os.environ["WIN_OLLAMA_URL"]
+    eps = list(endpoints().values())
+    for url in eps:
+        if dg.tcp_probe(*_host_port(url), timeout=2)[0] == "ok":
+            return url
+    return eps[0]
+
+
+def _host_port(url: str) -> tuple[str, int]:
+    from urllib.parse import urlparse
+    p = urlparse(url)
+    return p.hostname or "", p.port or 11434
+
+
+HOST = pick_host()
 
 
 def expected_digests() -> dict[str, str]:
@@ -40,6 +61,7 @@ def main() -> int:
         models = httpx.get(f"{HOST}/api/tags", timeout=10).json()["models"]
     except Exception as e:  # noqa: BLE001
         report(False, "api/tags", f"unreachable: {type(e).__name__}")
+        dg._print("Diagnosis", dg.diagnose_llm(HOST, next(iter(expected_digests()), None)))
         print("-" * 40 + "\nRESULT: FAIL")
         return 1
     have = {m["name"]: m.get("digest", "") for m in models}

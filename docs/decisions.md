@@ -119,3 +119,25 @@ primary set (`results/raw/arm_results.csv`, `results/tables/`, `results/figures/
 **Consequences.** The paper reports both: the v1.1 numbers as the main result, and the
 defect as an RQ2 finding — parser-based validators are brittle to parser-library
 modelling choices, and the frozen corpus exposed a gap the hand-written tests missed.
+
+## ADR-010 — Demo access to the Windows Ollama over Tailscale (Member B)
+**Date:** 2026-11-17 · **Machine:** Mac (Member B) · **Status:** Accepted (author)
+
+**Context.** The demo reached Ollama over the home LAN only (`Ollama-Mac-only`, Mac LAN IP,
+Private profile). On another network the Mac cannot reach the laptop. The author proposed
+filtering by MAC address. That is not possible across a router (a MAC is only visible inside
+one LAN), it is easy to spoof, and Windows Firewall cannot filter on it. Port-forwarding
+would expose an unauthenticated API to the internet.
+
+**Decision.** Use Tailscale (WireGuard) between the two devices. Ollama stays on
+`0.0.0.0:11434`, but Windows Firewall admits TCP 11434 only from the Mac's Tailscale IP and
+only on the Tailscale adapter (`scripts/setup_tailscale_access.ps1`, dry-run by default). A
+Tailscale access rule allows only the Mac to reach `winlm:11434`. Endpoints live in
+`config/endpoints.env` (git-ignored); the dashboard's Automatic connection tries Tailscale
+first, then the LAN. Layered diagnostics (`src/diagnostics.py`) explain every failure.
+
+**Consequences.** The demo works from any network while the laptop is on, awake and
+online (stay-awake on AC). The access rule changes from "Mac LAN IP" to "Mac device
+identity + Mac Tailscale IP"; CLAUDE.md is updated accordingly. No effect on the frozen
+corpus, models, prompts or results. Generation for any future corpus stays local on
+Windows (plan Section 3.1).
