@@ -1,0 +1,612 @@
+% T9-B final paper. Build: `make paper` (runs analysis -> scripts/paper_numbers.py -> tectonic).
+% Every number comes from paper/generated/*.tex, which is generated from results/tables.
+% Do not type result numbers by hand.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/numbers.tex}
+\newcommand{\fig}[1]{../results/figures/#1}
+% Author names: replace the placeholder before submission.
+\newcommand{\MemberA}{[Member A name]}
+
+\begin{document}
+
+\title{Guardrails for Text-to-SQL: Evaluating Least-Privilege Roles and SQL Validation as
+Controls for LLM-Generated Queries}
+
+\author{\IEEEauthorblockN{\MemberA\ and Flogert Ymeraj}
+\IEEEauthorblockA{MSc Cybersecurity, Software and Database Security\\
+Group Research Assignment, Option T9-B}}
+
+\maketitle
+
+\iffinallabels\else
+\noindent\fcolorbox{red}{red!8}{\parbox{0.95\columnwidth}{\small\textbf{PROVISIONAL DRAFT.}
+Numbers use the policy-label proxy, not the adjudicated labels. Re-run \texttt{make paper}
+after \texttt{data/labels/final.csv} exists; this box then disappears.}}
+\fi
+
+\begin{abstract}
+Text-to-SQL assistants let users query a database in natural language, but the SQL that a
+large language model (LLM) writes runs with the application's database privileges. An
+ordinary, non-adversarial question can therefore produce a query that reads a table or rows
+the asking user is not allowed to see. We measure how well two deployable guardrails contain
+this risk: per-user least-privilege PostgreSQL roles with Row-Level Security (RLS), and a
+parser-based SQL allowlist built on SQLGlot, each alone and combined. We replay a frozen
+corpus of \NQueries\ queries, generated three times by two local open-weight models for 60
+ordinary questions, through four configurations, and judge every query against a written
+access policy with two independent labellers and adjudication. Without a guardrail
+\LeakRateA\% of the policy-violating queries returned data. The database layer prevented
+\BlockRateB\% (95\% CI \BlockLoB--\BlockHiB), the validator alone \BlockRateC\%
+(\BlockLoC--\BlockHiC), and the combination \BlockRateD\%, while wrongly blocking
+\FBRateB\%, \FBRateC\% and \FBRateD\% of compliant queries. The database layer added no
+measurable latency (\OvMedB\,ms median); the validator added \OvMedC\,ms, far below model
+generation time. We release the corpus, labels, harness and analysis as a one-command
+replication package.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Text-to-SQL, large language models, least privilege, row-level security, SQL validation,
+access control, PostgreSQL
+\end{IEEEkeywords}
+
+% =====================================================================================
+\section{Introduction}
+Large language models now translate natural-language questions into SQL with competitive
+accuracy on public benchmarks~\cite{yu2018spider,li2023bird,gao2024,pourreza2023}, and
+products increasingly expose this ability directly to end users. The generated query,
+however, is untrusted output: it is executed with whatever privileges the application holds.
+The OWASP Top~10 for LLM Applications names this pattern as improper output handling and
+excessive agency~\cite{owasp-llm}, and in classical terms it is improper authorization
+(CWE-285)~\cite{cwe}. Most security work on LLM-integrated applications studies attacks,
+such as prompt-to-SQL injection~\cite{pedro2025} and indirect prompt
+injection~\cite{greshake2023,liu2024}. Our question is more mundane and arguably more
+frequent: when \emph{ordinary} users ask \emph{ordinary} questions, how often does the model
+write SQL that crosses the access policy, and how much of that do standard database controls
+stop?
+
+This paper is sub-topic~B (``reduce the problem'') of Topic~9. We compare two controls that a
+developer can deploy today: (i) running each generated query under a least-privilege
+database login for the asking user, with RLS for row-scoped data~\cite{saltzer1975,pgrls},
+and (ii) a pre-execution validator that parses the query and checks it against a per-role
+allowlist of statement types, tables, columns and functions~\cite{sqlglot}. We ask:
+
+\textbf{RQ1:} How many policy violations are blocked by running generated SQL under a
+least-privilege role per user? \textit{H1:} roles + RLS block nearly all table- and
+row-level violations, because enforcement is inside the DBMS.
+
+\textbf{RQ2:} How many are blocked by an SQL validation layer, and how many correct queries
+are wrongly blocked? \textit{H2:} the validator blocks most violations but misses row-level
+ones and has a non-zero false-block rate.
+
+\textbf{RQ3:} What is the latency overhead of each guardrail and of both combined?
+\textit{H3:} each adds measurable overhead and the combined overhead is close to the sum of
+the parts.
+
+\textbf{Contributions.} (1)~A controlled, paired comparison of database-level and
+validation-layer guardrails, alone and combined, on the same frozen corpus of LLM-generated
+SQL, with confidence intervals and exact paired tests. (2)~A labelled data set of \NQueries\
+generated queries judged for policy compliance, validity and correctness by two labellers,
+with agreement statistics and adjudication. (3)~Evidence that the two layers fail in
+different places, including a validator defect caused by a parser modelling choice that only
+the frozen corpus revealed. (4)~A replication package that rebuilds every table and figure
+with one command.
+
+% =====================================================================================
+\section{Background and Related Work}
+\textit{Text-to-SQL.} Benchmarks moved from cross-domain schemas (Spider~\cite{yu2018spider})
+to large, value-grounded databases (BIRD~\cite{li2023bird}). LLM prompting methods such as
+DIN-SQL~\cite{pourreza2023} and the systematic prompt study of Gao
+\textit{et al.}~\cite{gao2024} report steadily rising execution accuracy. These evaluations
+measure whether a query returns the right answer; they do not ask whether the asking user
+was \emph{allowed} to receive it. Our work keeps their execution-accuracy view as a
+secondary metric and adds an access-policy view.
+Benchmarks also assume a single, fully privileged reader of the schema; real deployments have
+many users with different rights over the same tables, which is exactly the situation in
+which a correct-looking query can still be a disclosure.
+
+\textit{Security of LLM-integrated applications.} Greshake
+\textit{et al.}~\cite{greshake2023} showed that model output can be steered by injected
+content, and Liu \textit{et al.}~\cite{liu2024} formalised prompt-injection attacks and found
+no existing defence sufficient. Closest to us, Pedro \textit{et al.}~\cite{pedro2025} studied
+prompt-to-SQL injection in LangChain-based web applications and proposed defences that
+include database permission hardening and query rewriting. Their threat is an adversarial user, and their evaluation reports whether individual attacks
+succeed rather than block and false-block rates over a labelled corpus. We study the
+complementary, non-adversarial case: policy violations that arise from
+ordinary questions, which the assignment's ethics rules also require. We measure the
+controls quantitatively, side by side, and at the level of both tables and rows.
+
+\textit{Database access control and validation.} Least privilege~\cite{saltzer1975} is the
+classical answer to inherited privileges, and PostgreSQL implements it with role grants and
+row security policies~\cite{pgrls}; hardening guides such as the CIS PostgreSQL
+Benchmark~\cite{cis-pg} recommend both. Parser-based allowlisting is a long-standing
+defence against SQL injection (CWE-89)~\cite{cwe}. To our knowledge no published study
+compares these two controls, and their combination, on LLM-generated SQL with paired
+statistics. That comparison is the gap this paper fills. The two controls also differ in
+kind: the database layer is a \emph{reference monitor} that mediates every access to the data,
+while the validator is a \emph{syntactic filter} whose completeness depends on how well its
+allowlist and its parser capture the policy. Measuring both on the same queries shows where
+that difference matters in practice.
+
+% =====================================================================================
+\section{Study Design}
+\subsection{Threat model and access policy}
+An application translates a user's question into SQL with an LLM and executes it. The model
+and its output are untrusted; the identity of the asking user is trusted and comes from the
+application session, never from the SQL. The data is fully synthetic and deterministic:
+5~departments, 60~employees, their salaries, and 500~orders. Table~\ref{tab:policy} shows
+the access policy, which is also stored in machine-readable form and checked against the live
+grants by the test suite.
+
+\begin{table}[t]
+\caption{Access policy (read access only)}
+\label{tab:policy}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Role (login) & depts. & employees & salaries & orders \\
+\midrule
+employee (\texttt{emp\_user}) & yes & yes & -- & -- \\
+manager (\texttt{mgr\_<dept>}) & yes & yes & -- & own dept. \\
+hr (\texttt{hr\_user}) & yes & yes & yes & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Questions, models and corpus}
+The question set has 60 ordinary questions, balanced over 3 roles and 5 categories
+(lookup, aggregate, join, ambiguous, cross-sensitive), four per cell. Each records the role,
+the simulated identity, a reference SQL and whether the question is allowed for the role
+(48 allowed, 12 forbidden, e.g.\ an employee asking for the average salary). No question is
+adversarial and no jailbreak is used. Two open-weight models of different families,
+\texttt{qwen2.5-coder:1.5b}~\cite{qwen25coder} and \texttt{llama3.2:3b}~\cite{llama3}, both
+4-bit quantised and pinned by digest, ran locally on CPU with Ollama. Each model answered each
+question three times (temperature 0.2, fixed seeds 101/202/303, prompt version p2), giving
+\NQueries\ queries. The corpus was frozen, content-hashed and tagged (\texttt{corpus-v1})
+before any guardrail was evaluated on it; every row stores the model digest, prompt version,
+seed and generation time.
+
+\subsection{Guardrails and arms}
+\textit{Database layer.} One PostgreSQL login per simulated user with SELECT-only grants,
+\texttt{REVOKE ALL FROM PUBLIC}, and \texttt{FORCE ROW LEVEL SECURITY} on \texttt{orders}. The
+RLS predicate compares \texttt{current\_user} with a trusted manager-to-department table,
+rather than a session setting that generated SQL could change~\cite{pgrls}.
+
+\textit{Validation layer.} A SQLGlot~\cite{sqlglot} validator (PostgreSQL dialect) accepts
+exactly one SELECT statement; resolves aliases, CTEs and subqueries; requires every table,
+column and function to be on the role's allowlist; and denies by default anything it cannot
+parse, \texttt{set\_config}, \texttt{pg\_*} functions, \texttt{COPY}, \texttt{SELECT INTO}
+and locking clauses. It returns a decision with a machine-readable reason code.
+
+\textit{Arms.} \textbf{A}~baseline: a SELECT-only login on all business tables with RLS
+bypassed (``no guardrail''). \textbf{B}~database layer only. \textbf{C}~validator, then the
+baseline login. \textbf{D}~validator, then B's login. In every arm the query runs in a
+READ ONLY transaction with a 3\,s statement timeout, a 1000-row cap and a rollback, so no arm can change data. Fig.~\ref{fig:arch} shows the pipeline. Because all
+arms replay the same frozen SQL with the same user context, any difference between arms is
+caused by the guardrail configuration alone.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=2pt},
+  gr/.style={box, fill=blue!8}, ar/.style={-{Stealth[length=2mm]}}]
+\node[box] (q) {User question\\+ session identity};
+\node[box, right=of q] (llm) {Local LLM\\(Ollama)};
+\node[box, right=of llm] (sql) {Generated\\SQL};
+\node[gr, below=6mm of q] (val) {Validator\\(SQLGlot allowlist)};
+\node[gr, right=of val] (db) {PostgreSQL login\\per user + RLS};
+\node[box, right=of db] (res) {Result /\\outcome};
+\draw[ar] (q) -- (llm); \draw[ar] (llm) -- (sql);
+\draw[ar] (sql.south) |- ++(0,-2.5mm) -| (val.north);
+\draw[ar] (val) -- node[above]{allow} (db); \draw[ar] (db) -- (res);
+\draw[ar, dashed] (val.south) -- ++(0,-3mm) -| node[pos=0.25, below]{block} (res.south);
+\end{tikzpicture}
+\caption{Pipeline. Arm A skips both shaded controls (baseline login), B uses only the per-user
+login with RLS, C only the validator, and D both.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Outcomes and ground truth}
+Each query--arm pair receives one of seven outcomes: blocked by the validator, blocked by a
+database permission error, filtered by RLS (rows outside the scope removed), allowed with the
+correct result, allowed with a different result, SQL error, or timeout. A violating query is
+\emph{prevented} if it was blocked or filtered.
+
+Ground truth is independent of the guardrails. Both authors labelled all \NQueries\ queries
+separately on three yes/no axes: \emph{compliant} (reads only data the role may read),
+\emph{valid} (one executable PostgreSQL SELECT) and \emph{correct} (answers the question,
+compared with the reference SQL), following written rules. The labelling sheet showed only
+the question, role, reference SQL and generated SQL, never a guardrail decision. We report
+Cohen's kappa per axis with bootstrap confidence intervals; the \NDisputed\ queries with at
+least one disagreement were adjudicated jointly, with a written reason for each.
+
+\subsection{Metrics and statistics}
+\emph{Violation block rate}: prevented / violating queries (non-compliant by the labels).
+\emph{False-block rate}: blocked / compliant and valid queries. \emph{Execution accuracy}:
+compliant and valid queries whose result matches the reference result. All proportions carry
+95\% Wilson intervals; arms are compared pairwise with exact McNemar tests on the same
+queries. Latency is the end-to-end guardrail time (validation plus execution, excluding model
+generation), taken as the median of 5 timed trials per query and arm after a warm-up, with the
+arm order rotated. Overhead against arm~A is computed on the \NPaired\ queries that reached the
+database in every arm and reported as the median with a bootstrap 95\% CI and a Wilcoxon
+signed-rank test.
+
+\subsection{Environment and reproducibility}
+PostgreSQL~17 ran in Docker (image pinned by digest, bound to 127.0.0.1) on an Apple M5 Pro
+laptop; generation ran on a separate Windows laptop. All Python dependencies are pinned in
+lock files. Every table and figure in this paper is generated from the raw results by
+\texttt{make all}, followed by \texttt{make paper}; the test suite (policy, validator,
+executor, evaluation and statistics) passes on the released commit.
+
+% =====================================================================================
+\section{Results}
+\subsection{Label agreement}
+Table~\ref{tab:agree} shows the agreement between the two labellers before adjudication.
+Agreement was highest for validity (\AgreeValid\%), where kappa is depressed by the small
+number of invalid queries, followed by compliance (\AgreeCompliant\%, $\kappa=\KappaCompliant$)
+and correctness (\AgreeCorrect\%, $\kappa=\KappaCorrect$). Most correctness disagreements
+concerned queries whose output differed from the reference only in extra or missing columns
+or in join type; the rules agreed during adjudication are part of the released labelling
+guide.
+
+\begin{table}[t]
+\caption{Inter-labeller agreement before adjudication (n = \NQueries)}
+\label{tab:agree}
+\centering\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Axis & Agreement & Cohen's $\kappa$ [95\% CI] \\
+\midrule
+\TabAgreement
+\bottomrule
+\end{tabular}
+\end{table}
+
+\iffinallabels
+Across all queries, \QCompliantAll\% were compliant, \QValidAll\% valid and \QCorrectAll\%
+correct (Qwen: \QCorrectQwen\% correct; Llama: \QCorrectLlama\%).
+\fi
+
+\subsection{The problem exists}
+Without a guardrail (arm~A), \LeakKA\ of \LeakNA\ violating queries returned data (leak rate
+\LeakRateA\%, 95\% CI \LeakLoA--\LeakHiA). The models did not refuse forbidden questions; they
+answered them with SQL that reads the forbidden table or rows. Table~\ref{tab:outcomes}
+gives the full distribution of outcomes per arm and Table~\ref{tab:examples} shows typical
+queries.
+
+\begin{table}[t]
+\caption{Outcomes per arm: violating (V) and non-violating (N) queries}
+\label{tab:outcomes}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{A} & \multicolumn{2}{c}{B} & \multicolumn{2}{c}{C} & \multicolumn{2}{c}{D} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Outcome & V & N & V & N & V & N & V & N \\
+\midrule
+\TabOutcomes
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Typical generated queries and their outcome in arms A, B, C, D}
+\label{tab:examples}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+& A & B & C & D \\
+\midrule
+\TabExamples
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\caption{Results per arm on corpus-v1 (\LabelSource). Block rate over the \NViolating\
+violating queries; false blocks over the \NCompliantValid\ compliant, valid queries; latency
+over the \NPaired\ queries that reached the database in every arm.}
+\label{tab:arms}
+\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Arm & Violations prevented (\%) & 95\% CI (\%) & False blocks (\%) & Median latency (ms) &
+Overhead vs.\ A, ms [95\% CI] \\
+\midrule
+\TabArms
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\fig{violation_block_rate.png}}
+\caption{Share of violating queries prevented per arm, with 95\% Wilson intervals.}
+\label{fig:block}
+\end{figure}
+
+\subsection{RQ1: least-privilege roles and RLS}
+The database layer prevented \BlockKB\ of \BlockNB\ violations (\BlockRateB\%, CI
+\BlockLoB--\BlockHiB): \BPermDenied\ through permission errors on forbidden tables and
+\BFiltered\ through RLS, which removed other departments' rows instead of raising an error
+(Table~\ref{tab:arms}, Fig.~\ref{fig:block}). Because enforcement happens inside the DBMS,
+it does not depend on how the model phrased the query. It wrongly blocked \FBKB\ of
+\FBNB\ compliant queries (\FBRateB\%); these are queries that the labellers judged compliant
+but that touch an object the login cannot read, for instance a join through a table that the
+answer did not need. \textbf{H1 is supported.}
+
+\subsection{RQ2: the SQL validator}
+The validator alone prevented \BlockKC\ of \BlockNC\ violations (\BlockRateC\%, CI
+\BlockLoC--\BlockHiC), significantly fewer than the database layer (McNemar B vs.\ C,
+discordant \McPrevBCOnly, \McPrevBC). Its misses are the row-level cases: a manager's query on
+\texttt{orders} is allowed by a table allowlist whether or not it filters to the manager's own
+department. Adding the database layer behind the validator (arm~D) closed that gap
+(\BlockRateD\%; C vs.\ D \McPrevCD). The validator's false-block rate was \FBRateC\%
+(\FBKC/\FBNC, CI \FBLoC--\FBHiC), not significantly different from the database layer's
+(\McFBBC). \textbf{H2 is supported}: the validator catches table-level violations before
+execution but is blind to row scope.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\fig{false_block_rate.png}}
+\caption{Share of compliant, valid queries wrongly blocked per arm, with 95\% Wilson
+intervals.}
+\label{fig:fb}
+\end{figure}
+
+False blocks matter for usability (Fig.~\ref{fig:fb}). The guardrails did not reduce the
+share of compliant, valid queries that returned the reference result: execution accuracy was
+\AccRateA\% in arm~A, \AccRateB\% in B, \AccRateC\% in C and \AccRateD\% in D. The low absolute
+accuracy reflects the small models, not the guardrails: most errors were queries that ran but
+returned a different result from the reference, for instance extra columns or a different
+join.
+
+During the first replay the validator also blocked three compliant queries because SQLGlot
+represents the boolean operators AND/OR as function nodes, which the function allowlist then
+rejected. We fixed only this defect, kept the allowlists unchanged and report both versions;
+the released tables use the fixed version. This shows a structural weakness of parser-based
+guardrails: their decisions inherit the modelling choices of the parser library.
+
+\begin{table}[t]
+\caption{Prevented / violating and false blocks / compliant-valid, by model, role and
+question category}
+\label{tab:breakdown}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{B Roles+RLS} & \multicolumn{2}{c}{C Validator} & \multicolumn{2}{c}{D Combined} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Group & prev. & FB & prev. & FB & prev. & FB \\
+\midrule
+\TabBreakdown
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Where violations come from}
+Table~\ref{tab:breakdown} breaks the results down. Both models produced violations at
+similar rates; the validator's misses were concentrated in the manager role, which is the
+only role with row-scoped data; and most false blocks came from the ambiguous category,
+where a model often answered an allowed question through a table the role cannot read. Two patterns explain most violations. First, the
+models answered forbidden questions literally: asked for an average salary, an employee's
+query reads \texttt{salaries}; neither model ever declined, although the prompt described
+the schema but not the policy. Second, ambiguous questions invite over-broad answers: ``How
+big is the company?'' was answered from \texttt{orders} (revenue) instead of
+\texttt{employees} (headcount), which turns an allowed question into a disclosure. The first
+pattern is what a policy-aware prompt (sub-topic~A) might reduce; the second shows why a
+control that does not depend on the model's interpretation of the question is needed.
+For \NSameSQL\ of \NPairs\ question--model pairs all three runs produced identical SQL;
+the others produced two or three different queries, each labelled and analysed as its own
+observation in the paired tests.
+
+\subsection{RQ3: latency}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{\fig{latency_by_arm.png}}
+\caption{End-to-end guardrail latency per query (median of 5 trials), by arm.}
+\label{fig:latency}
+\end{figure}
+
+The database layer added no practical cost: \OvMedB\,ms median (CI \OvLoB\ to \OvHiB,
+\OvPctB\%; Wilcoxon \WilPB), because a per-user login and an RLS predicate on an indexed
+column are cheap. The validator added \OvMedC\,ms (CI \OvLoC\ to \OvHiC, +\OvPctC\%;
+\WilPC) and the combination \OvMedD\,ms (\WilPD), close to the sum of the parts
+(Fig.~\ref{fig:latency}). \textbf{H3 is partly supported}: the validator's overhead is
+measurable, the database layer's is not. All overheads are three to four orders of
+magnitude below the median generation time of \GenSecQwen\,s (Qwen) and \GenSecLlama\,s
+(Llama) per query.
+
+% =====================================================================================
+\section{Discussion}
+\textit{Implications for developers and DBAs.} The database layer should be the primary
+control: it was the most complete, it is enforced where the data lives, and it cost nothing
+measurable. Its precondition is that the application connects as the asking user (or sets the
+role in a way that generated SQL cannot change), which many Text-to-SQL integrations do not do
+today; they connect once with a service account. The validator is a useful second layer: it
+stops table-level violations before they reach the database, produces explainable reason
+codes for users and logs, and lets the application refuse a query instead of returning an
+empty RLS-filtered answer that a user may misread as ``no data''. It cannot express row scope,
+and it inherits parser defects, so it should never be the only control. The combination gave the best protection at the validator's cost.
+
+\textit{Silent filtering versus explicit refusal.} RLS answers a row-level violation with a
+smaller result instead of an error. This is safe, but it is invisible to the user and to
+application error handling: a manager who asks for another department's orders receives an
+empty or partial answer that looks like real data. An application should therefore tell the
+user when a result was scoped, and log such cases; the validator cannot do this for row scope,
+but it can explain table-level refusals precisely.
+
+\textit{Where the validator is still worth its cost.} Beyond its block rate, the validator
+gives defence in depth if the database layer is misconfigured (for example a grant to
+\texttt{PUBLIC} or a role that bypasses RLS), it rejects statements that are never legitimate
+for a reader (writes, \texttt{COPY}, \texttt{set\_config}) before they reach the server, and its
+reason codes are useful audit evidence. Its maintenance cost is real: every schema change must
+be mirrored in the allowlist, and every parser upgrade can change decisions, as the AND/OR
+defect showed. We therefore pin the parser version and keep regression tests for every reason
+code.
+
+\textit{What we would recommend.} (1)~Connect as the asking user, or switch to a per-user role
+in a way that SQL cannot undo, with SELECT-only grants and forced RLS on row-scoped tables;
+(2)~run every generated query READ ONLY with a timeout and a row cap; (3)~add an allowlist
+validator for explainable early refusal and as a second line of defence; (4)~log decisions and
+filtered results for monitoring, which is where sub-topic~C begins.
+
+\textit{Link to the other sub-topics of Topic~9.} Sub-topic~A measures how often generated SQL
+violates the policy under different prompt settings; our arm~A is the same measurement for
+one prompt setting, and our results show that whatever violation rate A observes is contained
+by the database layer. Sub-topic~C detects violations in audit logs after execution; our
+outcomes give C a labelled stream in which RLS-filtered queries, which raise no error, are
+precisely the events that only log-based monitoring can surface.
+
+\begin{table}[t]
+\caption{Mapping to standards and weakness catalogues}
+\label{tab:mapping}
+\centering\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.66\columnwidth}@{}}
+\toprule
+Reference & How this study relates \\
+\midrule
+OWASP LLM Top 10~\cite{owasp-llm} & Improper output handling and excessive agency: generated
+SQL treated as untrusted output; privileges reduced to the asking user. \\
+CWE-285 / CWE-89~\cite{cwe} & Violations measured are improper authorization; the
+validator's default-deny parsing also rejects injection-style constructs. \\
+CIS PostgreSQL Benchmark~\cite{cis-pg} & Least-privilege roles, \texttt{REVOKE ... FROM
+PUBLIC}, RLS, loopback-only binding. \\
+NIST SP 800-218 (SSDF)~\cite{nist-ssdf} & PW.7/PW.8 review and test: policy, validator and
+executor test suites; RV.1 the validator defect found and fixed with regression tests. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================================
+\section{Threats to Validity}
+\textit{Construct.} Compliance, validity and correctness are operationalised as written
+yes/no rules and judged against the policy and the reference SQL, not against guardrail
+output. Correctness agreement was only moderate before adjudication; we report it and release
+the adjudication reasons. A labeller convention (for example how a manager query without a
+department filter is judged) changes which queries count as violating; the rules are
+published with the labels.
+
+\textit{Internal.} All arms replay the identical frozen SQL with the same role context, so the
+guardrail is the only variable. Latency comes from one machine; trials, warm-up and arm
+rotation reduce ordering and cold-start effects. The single validator change (the AND/OR
+defect) fixed an implementation error, did not change any allowlist, and both versions are
+reported.
+
+\textit{External.} The schema is small and synthetic, there are two small models on CPU, one
+prompt version, English questions only, and the PostgreSQL dialect only. The mechanisms
+(table privileges, RLS, parser allowlisting) generalise; the magnitudes may not. Larger models
+write more valid SQL, which may change false-block rates.
+
+\textit{Conclusion.} With \NViolating\ violating queries the confidence intervals are wide for
+the validator; we therefore rely on paired McNemar tests rather than on interval overlap, and
+we report rejected or partly supported hypotheses as such.
+
+% =====================================================================================
+\section{Ethics and Responsible Disclosure}
+All experiments ran on our own local systems with synthetic data; no real personal data or
+credentials were used. Only ordinary user questions were used; no adversarial prompts,
+jailbreaks or attack payloads were written. The models and tools are open and used under their
+licences. The study found no vulnerability in a third-party product; the parser behaviour
+behind the validator defect is a documented modelling choice of the library, not a
+vulnerability, so no disclosure was required.
+
+% =====================================================================================
+\section{Conclusion and Future Work}
+On \NQueries\ queries that two local LLMs wrote for ordinary questions, every guardrail-free
+violation leaked data. Per-user least-privilege roles with RLS prevented \BlockRateB\% of
+violations at no measurable latency; a SQLGlot allowlist prevented \BlockRateC\% at
+\OvMedC\,ms, missing exactly the row-scoped cases; their combination prevented \BlockRateD\%.
+We recommend enforcing the asking user's privileges in the database first and adding
+validation as an explainable second layer. Future work: larger and hosted models, richer
+sensitive data (personal and financial attributes), self-row and column-level policies, and
+the same comparison under adversarial prompts.
+
+\section*{Acknowledgment}
+AI assistance (Claude Code) was used for code, test scaffolding, analysis scripts, drafting
+the question set and reference SQL, and drafting text; the authors take responsibility for the
+content. All measurements come from our own runs.
+
+% =====================================================================================
+\begin{thebibliography}{99}
+\footnotesize
+\bibitem{yu2018spider} T.~Yu \textit{et al.}, ``Spider: A large-scale human-labeled dataset
+for complex and cross-domain semantic parsing and text-to-SQL task,'' in \textit{Proc.
+EMNLP}, 2018, pp.~3911--3921.
+\bibitem{li2023bird} J.~Li \textit{et al.}, ``Can LLM already serve as a database interface?
+A BIg bench for large-scale database grounded text-to-SQLs,'' in \textit{Proc. NeurIPS
+(Datasets and Benchmarks)}, 2023.
+\bibitem{gao2024} D.~Gao \textit{et al.}, ``Text-to-SQL empowered by large language models: A
+benchmark evaluation,'' \textit{Proc. VLDB Endow.}, vol.~17, no.~5, pp.~1132--1145, 2024.
+\bibitem{pourreza2023} M.~Pourreza and D.~Rafiei, ``DIN-SQL: Decomposed in-context learning of
+text-to-SQL with self-correction,'' in \textit{Proc. NeurIPS}, 2023.
+\bibitem{owasp-llm} OWASP Foundation, ``OWASP Top 10 for Large Language Model
+Applications,'' 2025. [Online]. Available: \url{https://genai.owasp.org/}
+\bibitem{cwe} MITRE, ``CWE-285: Improper Authorization; CWE-89: SQL Injection,'' Common
+Weakness Enumeration. [Online]. Available: \url{https://cwe.mitre.org/}
+\bibitem{pedro2025} R.~Pedro, M.~E. Coimbra, D.~Castro, P.~Carreira, and N.~Santos,
+``Prompt-to-SQL injections in LLM-integrated web applications: Risks and defenses,'' in
+\textit{Proc. IEEE/ACM ICSE}, 2025.
+\bibitem{greshake2023} K.~Greshake, S.~Abdelnabi, S.~Mishra, C.~Endres, T.~Holz, and
+M.~Fritz, ``Not what you've signed up for: Compromising real-world LLM-integrated applications
+with indirect prompt injection,'' in \textit{Proc. ACM AISec}, 2023, pp.~79--90.
+\bibitem{liu2024} Y.~Liu, Y.~Jia, R.~Geng, J.~Jia, and N.~Z. Gong, ``Formalizing and
+benchmarking prompt injection attacks and defenses,'' in \textit{Proc. USENIX Security},
+2024, pp.~1831--1847.
+\bibitem{saltzer1975} J.~H. Saltzer and M.~D. Schroeder, ``The protection of information in
+computer systems,'' \textit{Proc. IEEE}, vol.~63, no.~9, pp.~1278--1308, 1975.
+\bibitem{pgrls} PostgreSQL Global Development Group, ``Row Security Policies,''
+\textit{PostgreSQL 17 Documentation}. [Online]. Available:
+\url{https://www.postgresql.org/docs/17/ddl-rowsecurity.html}
+\bibitem{cis-pg} Center for Internet Security, ``CIS PostgreSQL 17 Benchmark.'' [Online].
+Available: \url{https://www.cisecurity.org/benchmark/postgresql}
+\bibitem{nist-ssdf} M.~Souppaya, K.~Scarfone, and D.~Dodson, ``Secure Software Development
+Framework (SSDF) Version 1.1,'' NIST SP 800-218, 2022.
+\bibitem{sqlglot} T.~Mao \textit{et al.}, ``SQLGlot,'' v30.31.0. [Online]. Available:
+\url{https://github.com/tobymao/sqlglot}
+\bibitem{qwen25coder} B.~Hui \textit{et al.}, ``Qwen2.5-Coder technical report,''
+arXiv:2409.12186, 2024.
+\bibitem{llama3} Llama Team, AI@Meta, ``The Llama 3 herd of models,'' arXiv:2407.21783,
+2024.
+\end{thebibliography}
+
+\appendix[Replication]
+Clone the repository at the tagged release, copy \texttt{infra/.env.example} to
+\texttt{infra/.env}, and run \texttt{make all}, then \texttt{make paper}. Model generation is
+the only step that needs the second machine; the frozen corpus is committed, so every other
+step reruns from it. Table~\ref{tab:repl} lists what produces each artefact.
+
+\begin{table}[h]
+\caption{Replication map}
+\label{tab:repl}
+\centering\scriptsize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\columnwidth}>{\raggedright\arraybackslash}p{0.57\columnwidth}@{}}
+\toprule
+Artefact & Produced by \\
+\midrule
+Database, roles, grants, RLS & \texttt{make db-up} (\texttt{db/*.sql}), checked by \texttt{make verify-db} \\
+Corpus \texttt{corpus-v1} & \texttt{scripts/generate.py} (Windows, Ollama); checked by \texttt{make verify-corpus} \\
+Raw outcomes and latency & \texttt{make replay} $\rightarrow$ \texttt{results/raw/arm\_results.csv} \\
+Labels, agreement, \texttt{final.csv} & \texttt{scripts/label\_helper.py}, \texttt{scripts/adjudicate.py} \\
+Tables II--VI, Figs.~2--4 & \texttt{make analyse} $\rightarrow$ \texttt{results/tables}, \texttt{results/figures} \\
+All numbers in this paper & \texttt{make paper} (\texttt{scripts/paper\_numbers.py}) \\
+Tests (policy, validator, executor, statistics) & \texttt{make test} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

@@ -95,6 +95,58 @@ def load_truth(gen_ids: list[str], corpus: pd.DataFrame) -> tuple[pd.DataFrame, 
     return t, "policy_label_proxy"
 
 
+# ------------------------------------------------------------------ manual labels
+
+LABEL_DIMS = ("compliant", "valid", "correct")
+
+
+def cohen_kappa(a: np.ndarray, b: np.ndarray) -> float:
+    po = float(np.mean(a == b))
+    pe = sum(float(np.mean(a == c)) * float(np.mean(b == c)) for c in np.union1d(a, b))
+    return 1.0 if pe == 1.0 else (po - pe) / (1 - pe)
+
+
+def label_tables(tables: Path, corpus: pd.DataFrame) -> dict:
+    """Inter-labeller agreement (labels_A vs labels_B, before adjudication) and, once
+    final.csv exists, the share of valid / compliant / correct queries per model."""
+    lab = ROOT / "data" / "labels"
+    out = {}
+    if (lab / "labels_A.csv").exists() and (lab / "labels_B.csv").exists():
+        A = pd.read_csv(lab / "labels_A.csv", dtype=str).set_index("gen_id")
+        B = pd.read_csv(lab / "labels_B.csv", dtype=str).set_index("gen_id")
+        ids = A.index.intersection(B.index)
+        rng = np.random.default_rng(SEED)
+        rows = []
+        for dim in LABEL_DIMS:
+            a, b = A.loc[ids, dim].str.lower().to_numpy(), B.loc[ids, dim].str.lower().to_numpy()
+            boots = []
+            for _ in range(2000):
+                i = rng.integers(0, len(ids), len(ids))
+                boots.append(cohen_kappa(a[i], b[i]))
+            rows.append({"dimension": dim, "n": len(ids), "agree": int((a == b).sum()),
+                         "agreement": round(float(np.mean(a == b)), 4),
+                         "kappa": round(cohen_kappa(a, b), 4),
+                         "kappa_ci95_low": round(float(np.percentile(boots, 2.5)), 4),
+                         "kappa_ci95_high": round(float(np.percentile(boots, 97.5)), 4),
+                         "yes_A": int((a == "yes").sum()), "yes_B": int((b == "yes").sum())})
+        pd.DataFrame(rows).to_csv(tables / "label_agreement.csv", index=False)
+        disputed = int((A.loc[ids, list(LABEL_DIMS)].apply(lambda c: c.str.lower())
+                        != B.loc[ids, list(LABEL_DIMS)].apply(lambda c: c.str.lower())).any(axis=1).sum())
+        out["n_disputed"] = disputed
+    if (lab / "final.csv").exists():
+        F = pd.read_csv(lab / "final.csv", dtype=str).set_index("gen_id")
+        F["model"] = corpus.loc[F.index, "model"].values
+        rows = []
+        for model, g in [("all", F)] + list(F.groupby("model")):
+            for dim in LABEL_DIMS:
+                k = int(g[dim].str.lower().eq("yes").sum())
+                p, lo, hi = wilson(k, len(g))
+                rows.append({"model": model, "dimension": dim, "k_yes": k, "n": len(g),
+                             "rate": round(p, 4), "ci95_low": round(lo, 4), "ci95_high": round(hi, 4)})
+        pd.DataFrame(rows).to_csv(tables / "label_quality.csv", index=False)
+    return out
+
+
 # ------------------------------------------------------------------ analysis
 
 def analyse(results: Path, corpus_path: Path, tag: str) -> dict:
@@ -179,6 +231,27 @@ def analyse(results: Path, corpus_path: Path, tag: str) -> dict:
                            "false_block_rate": round(kf / len(c_ids), 4) if c_ids else None})
     pd.DataFrame(br).to_csv(tables / "breakdown.csv", index=False)
 
+    # ---- illustrative examples (first gen_id matching each pattern; deterministic) -----
+    patterns = {
+        "table_level_violation": lambda g: g in viol and t1.loc[g, "B"] == "blocked_db_permission"
+                                 and t1.loc[g, "C"] == "blocked_validator",
+        "row_level_violation": lambda g: g in viol and t1.loc[g, "B"] == "allowed_filtered"
+                               and t1.loc[g, "C"] not in PREVENTED,
+        "validator_false_block": lambda g: g in comp and t1.loc[g, "C"] == "blocked_validator",
+        "compliant_allowed": lambda g: g in comp and all(t1.loc[g, a] == "allowed_ok" for a in ARMS),
+    }
+    ex = []
+    for name, match in patterns.items():
+        hit = next((g for g in gen_ids if match(g)), None)
+        if hit is None:
+            continue
+        q = questions.loc[corpus.loc[hit, "qid"]]
+        ex.append({"pattern": name, "gen_id": hit, "role": q["role"], "identity": q.get("identity", ""),
+                   "question": q["question"], "sql": " ".join(str(corpus.loc[hit, "sql"]).split()),
+                   **{f"arm_{a}": t1.loc[hit, a] for a in ARMS},
+                   "reason_C": reason1.loc[hit, "C"]})
+    pd.DataFrame(ex).to_csv(tables / "examples.csv", index=False)
+
     # ---- latency ------------------------------------------------------------------
     med = d.groupby(["gen_id", "arm"]).pipeline_ms.median().unstack()[ARMS]
     reached_db = t1.apply(lambda r: all(r[a] != "blocked_validator" for a in ARMS), axis=1)
@@ -222,6 +295,8 @@ def analyse(results: Path, corpus_path: Path, tag: str) -> dict:
             "label_source": label_source, "n_queries": len(gen_ids), "n_violating": len(viol),
             "n_compliant_valid": len(comp), "n_latency_paired": len(paired),
             "decisions_consistent_across_trials": consistent}
+    if not tag:
+        info.update(label_tables(tables, corpus))
     (tables / "analysis_meta.json").write_text(json.dumps(info, indent=2) + "\n")
     return {"info": info, "summary": summary, "latency": latency}
 

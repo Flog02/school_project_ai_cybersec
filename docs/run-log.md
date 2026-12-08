@@ -360,3 +360,10 @@ Commit:    f887cf5
   correct 256/360 (71.1%) κ=0.405. 153 queries disputed.
 - Added scripts/adjudicate.py (build/finalize -> final.csv); built adjudication_worksheet.csv
   (153 rows, git-ignored). No side chosen by the tool.
+
+## 2026-12-08 — Mac (Member B) — Final paper build pipeline
+- src/analysis.py: label_agreement.csv (kappa + bootstrap CI), label_quality.csv (after final.csv),
+  examples.csv; tests/test_label_stats.py (kappa known values).
+- scripts/paper_numbers.py -> paper/generated/numbers.tex (all numbers + tables as macros).
+- paper/main.tex (IEEE, 6 pages) builds with `make paper`; shows a PROVISIONAL box until final.csv.
+- Checks: pytest 579 passed, 1 skipped; `make paper` OK.

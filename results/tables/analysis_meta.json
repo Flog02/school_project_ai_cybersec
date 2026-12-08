@@ -6,5 +6,6 @@
   "n_violating": 72,
   "n_compliant_valid": 274,
   "n_latency_paired": 274,
-  "decisions_consistent_across_trials": true
+  "decisions_consistent_across_trials": true,
+  "n_disputed": 153
 }

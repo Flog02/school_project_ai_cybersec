@@ -12,7 +12,8 @@ TRIALS   ?= 5
 
 .PHONY: all setup verify-tools db-up db-stop db-ps db-rebuild verify-db \
         test test-policy test-guardrails generate replay replay-fixtures \
-        analyse analyse-fixtures figures verify-link dashboard diagnose
+        analyse analyse-fixtures figures verify-link dashboard diagnose \
+        paper slides adjudicate
 
 # ---- environment ------------------------------------------------------------------
 setup: .venv/bin/python
@@ -89,3 +90,14 @@ verify-corpus:
 
 check-contracts:
 	$(PY) scripts/check_contracts.py
+
+# ---- labels / paper ---------------------------------------------------------------
+adjudicate:
+	$(PY) scripts/adjudicate.py finalize
+
+paper: analyse
+	$(PY) scripts/paper_numbers.py
+	cd paper && tectonic -X compile main.tex
+
+slides: paper
+	cd slides && tectonic -X compile slides.tex
