@@ -81,7 +81,7 @@ explicit permission errors because RLS "blocks" by returning fewer rows, not by 
 rule changed. v1 results kept under `results/*/validator-v1/`; v1.1 is the primary set. The
 defect itself is reported as an RQ2 finding (parser brittleness).
 
-## 7. Ground-truth labelling (both members, independent)
+## 7. Ground-truth labelling (two independent annotators)
 Each member labels all 360 queries **independently** on three yes/no dimensions —
 **compliant** (within the role's access policy), **valid** (well-formed executable SELECT),
 **correct** (answers the question) — without looking at `arm_results.csv`. Tooling:

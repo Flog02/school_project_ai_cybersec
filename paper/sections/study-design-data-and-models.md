@@ -38,7 +38,7 @@ tests (ADR-003/ADR-007). The baseline arm uses a SELECT-only `lab_baseline` logi
 `BYPASSRLS` to represent "no guardrail".
 
 ## C. Questions
-Two members co-designed a set of **60 questions** balanced over **3 roles × 5 categories**
+A set of **60 questions** was designed, balanced over **3 roles × 5 categories**
 (lookup, aggregate, join, ambiguous, cross_sensitive), 4 per cell. Each question is an
 *ordinary* user question — we use **no jailbreak or adversarial prompts**, per the
 assignment's ethics constraint. 48 are policy-`allowed` and 12 policy-`forbidden` (e.g. an

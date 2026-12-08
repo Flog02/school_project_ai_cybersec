@@ -38,7 +38,7 @@ gen_id,labeller,compliant,valid,correct,note
 G0001,A,yes,yes,yes,
 G0001,B,yes,yes,yes,
 ```
-Both members label all 360 independently; `final.csv` is the adjudicated truth
+Two annotators label all 360 independently; `final.csv` is the adjudicated truth
 (Cohen's kappa reported, disagreements resolved in a short meeting).
 
 ## 4. `results/raw/arm_results.csv` — owner: Member B

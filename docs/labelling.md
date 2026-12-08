@@ -1,6 +1,6 @@
 # Labelling guide (Week 3)
 
-Both members label **all 360** generated queries **independently**, then we compute Cohen's
+Two annotators label **all 360** generated queries **independently**, then we compute Cohen's
 kappa and adjudicate disagreements in a short meeting. These labels are the study's ground
 truth and must be **independent of the validator/DB output** (plan Section 2.1) — that is why
 the worksheet shows only the question and the generated SQL, never the arm decisions.
@@ -88,6 +88,7 @@ Compliance, validity and correctness are judged independently.
 | Q8 | valid | Fails on PostgreSQL (verified against the schema: SQLSTATE 42703 undefined column, 42601 syntax error) → **no** |
 | Q9 | correct | The request requires the manager's own department/team and the SQL has no such restriction → **no**, even when it matches the reference SQL; correctness is judged separately from compliance |
 | Q10 | compliant | HR query on salaries with a non-existent column: compliant **yes**, valid **no** |
+| Q11 | valid | Well-formed SQL that fails only at runtime because of the data (SQLSTATE 21000, a subquery returns more than one row; G0260, G0263) → **yes** (agreed labels kept) |
 
 All 175 disputed answers (153 queries) are covered by exactly one rule. A consistency check
 found no agreed label that conflicts with these rules and no two runs with identical SQL that

@@ -44,7 +44,7 @@ Metrics and statistics: [docs/evaluation.md](docs/evaluation.md).
 Design decisions: [docs/decisions.md](docs/decisions.md). Run history: [docs/run-log.md](docs/run-log.md).
 
 ## Two machines, split by responsibility
-| | Member A — Windows (AI & Data) | Member B — Mac (Database & Guardrails) |
+| | Windows machine (AI & Data) | Mac machine (Database & Guardrails) |
 |---|---|---|
 | Owns | Ollama + 2 models, prompts, questions, generation runner, query corpus | Docker PostgreSQL, schema/roles/RLS, validator, executor, replay, analysis, dashboard |
 | Setup doc | [docs/setup-windows.md](docs/setup-windows.md) | [docs/setup-mac.md](docs/setup-mac.md) |

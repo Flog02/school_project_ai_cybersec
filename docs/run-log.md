@@ -384,3 +384,11 @@ Commit:    f887cf5
 - Fix: src/analysis.py uses final.csv only when it covers every analysed gen_id (fixtures test).
 - Paper/slides: sole author, anonymous second annotator, H2 now "partly supported".
   Reference SQL of Q031 and Q037 flagged. pytest: 579 passed, 1 skipped.
+
+## 2026-12-08 — Mac (Member B) — Final review before submission
+- Rule Q11 recorded: runtime-only failures (SQLSTATE 21000; G0260, G0263) stay valid (agreed labels kept).
+- Docs/README wording aligned with the paper (two independent annotators; machine roles).
+- Checked against the brief: 6 IEEE pages, abstract 186 words, 16 references (6 peer-reviewed
+  2019+), every RQ answered, threats, ethics, OWASP/CWE/CIS/SSDF mapping, replication appendix.
+- Clean rerun: make verify-db verify-corpus test analyse paper slides -> all PASS, 579 passed,
+  1 skipped; regenerated tables and figures identical to the committed ones.
