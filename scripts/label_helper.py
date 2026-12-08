@@ -12,7 +12,7 @@ Subcommands:
   kappa     When labels_A.csv AND labels_B.csv exist: compute Cohen's kappa per dimension
             and list disagreements for adjudication.
 
-You (the human) fill compliant/valid/correct with yes or no. This tool never fills them.
+The labeller fills compliant/valid/correct with yes or no. This tool never fills them.
 
 Run:  .venv\\Scripts\\python scripts\\label_helper.py build
 """

@@ -22,7 +22,7 @@ correctness vs. the reference answer (correct | incorrect | no_reference).
 Reference answer = the question's reference_sql executed as the identity's OWN login
 (the policy-correct answer, e.g. RLS-scoped for managers). Forbidden questions have no
 reference answer (the reference is expected to be denied). Automated correctness is
-supplementary; the paper's ground truth is the human labels (data/labels/final.csv).
+supplementary; the paper's ground truth is the manual labels (data/labels/final.csv).
 
 Timing: connections are warmed up; for each row the arm order is rotated; each arm runs
 1 untimed warm-up + N timed trials. pipeline_ms = validator + DB wall time for that arm.

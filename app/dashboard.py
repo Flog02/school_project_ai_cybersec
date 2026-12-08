@@ -450,7 +450,7 @@ with tab_results:
         meta = json.loads((tdir / "analysis_meta.json").read_text())
         if meta["label_source"] != "labels_final":
             st.markdown(pill("Provisional: ground truth is the question's policy_label, not the "
-                             "adjudicated human labels", "warn"), unsafe_allow_html=True)
+                             "adjudicated manual labels", "warn"), unsafe_allow_html=True)
         section("Summary by arm")
         s = pd.read_csv(tdir / "summary_by_arm.csv")
         st.dataframe(s.pivot(index="metric", columns="arm", values="rate"), width="stretch")

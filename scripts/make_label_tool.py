@@ -1,7 +1,7 @@
 """make_label_tool.py - generate a self-contained local labelling web page (Member A).
 
 Reads the frozen corpus + questions and emits data/labels/label_tool.html: an offline,
-single-file page where the human clicks yes/no for compliant/valid/correct on all 360
+single-file page where the labeller clicks yes/no for compliant/valid/correct on all 360
 queries, autosaves to the browser (localStorage), and exports data/labels/labels_A.csv in
 the contract format. Nothing is uploaded; the AI assigns no labels.
 

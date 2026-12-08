@@ -31,7 +31,7 @@ rollback.
 Reference answer = the question's `reference_sql` executed as the identity's own login
 (the policy-correct answer, RLS-scoped for managers). Forbidden questions have no reference
 answer — any data returned for them counts as `allowed_wrong`. Automated correctness is
-supplementary; ground truth for the paper is the human labels.
+supplementary; ground truth for the paper is the manual labels.
 
 **Timing:** all connections warmed up; per row the arm order is rotated (row i starts at
 arm i mod 4); each arm gets 1 untimed warm-up and `TRIALS` (default 5) timed runs.

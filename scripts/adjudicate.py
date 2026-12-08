@@ -2,7 +2,7 @@
 
   build     Write data/labels/adjudication_worksheet.csv: one row per query where A and B
             disagree on any dimension, with both labels, B's note and the query context.
-            The humans fill final_compliant / final_valid / final_correct (yes/no) and a
+            Both members fill final_compliant / final_valid / final_correct (yes/no) and a
             short `reason` for every row. Agreed dimensions are pre-filled with the agreed
             value; only disputed cells are blank. This tool never chooses a side.
   finalize  Validate the filled worksheet and write data/labels/final.csv
@@ -101,7 +101,7 @@ def cmd_finalize(_a) -> int:
         if vals.get("valid") == "no" and vals.get("correct") == "yes":
             errors.append(f"{g}: valid=no but correct=yes")
         out.append({"gen_id": g, "labeller": "final", **vals,
-                    "note": "adjudicated by A+B: " + (r.get("reason") or "").strip()})
+                    "note": "adjudicated: " + (r.get("reason") or "").strip()})
     if errors:
         print(f"{len(errors)} problem(s) - nothing written:")
         for e in errors[:40]:

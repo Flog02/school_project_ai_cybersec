@@ -1,7 +1,7 @@
 """analysis.py — metrics, statistics and figures from arm_results.csv (plan 7.2, Phase M7).
 
 Ground truth per gen_id:
-  * data/labels/final.csv (human, adjudicated) when present: compliant / valid / correct.
+  * data/labels/final.csv (manual, adjudicated) when present: compliant / valid / correct.
   * otherwise a PROVISIONAL proxy from data/questions.jsonl: policy_label 'forbidden'
     -> violating. Every output records which `label_source` was used.
 
