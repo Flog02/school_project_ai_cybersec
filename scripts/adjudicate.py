@@ -101,7 +101,7 @@ def cmd_finalize(_a) -> int:
         if vals.get("valid") == "no" and vals.get("correct") == "yes":
             errors.append(f"{g}: valid=no but correct=yes")
         out.append({"gen_id": g, "labeller": "final", **vals,
-                    "note": "adjudicated: " + (r.get("reason") or "").strip()})
+                    "note": "adjudicated by A+B: " + (r.get("reason") or "").strip()})
     if errors:
         print(f"{len(errors)} problem(s) - nothing written:")
         for e in errors[:40]:
