@@ -27,3 +27,5 @@ Record which AI tools were used for what, on which machine. Required by the assi
 - 2026-11-17 (Claude Code): wrote src/diagnostics.py, src/endpoints.py, tests/test_diagnostics.py,
   scripts/setup_tailscale_access.ps1 (not executed), docs/remote-access.md and ADR-010; redesigned
   app/dashboard.py (layout and error handling only, guardrail logic unchanged). Reviewed by the author.
+- 2026-12-08 (Claude Code): merged member-a, added `--labeller` option to scripts/label_helper.py and
+  docs; built the blank labels_B worksheet. Assigned no labels.

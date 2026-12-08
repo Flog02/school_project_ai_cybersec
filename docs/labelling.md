@@ -38,7 +38,9 @@ Guidance:
 # 3. Convert to the contract file (validates every cell is yes/no and all 360 present):
 .venv\Scripts\python scripts\label_helper.py finalize   # -> data/labels/labels_A.csv
 
-# 4. Commit labels_A.csv. Member B does the same -> labels_B.csv.
+# 4. Commit labels_A.csv. Member B does the same with --labeller B (Mac):
+#      .venv/bin/python scripts/label_helper.py --labeller B build      # -> labels_B_worksheet.csv
+#      .venv/bin/python scripts/label_helper.py --labeller B finalize   # -> labels_B.csv
 
 # 5. Once both are committed, compute agreement and list disagreements:
 .venv\Scripts\python scripts\label_helper.py kappa

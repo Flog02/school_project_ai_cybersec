@@ -328,3 +328,11 @@ Commit:    (pending)
   unreachable; healthy path with a fake executor (cards, Restricted, salaries blocked).
   pytest (DB-free suites): 170 passed, 1 skipped; 4 DB-dependent replay tests error while Docker is
   paused (re-run make test after Resume). Tailscale NOT installed on either machine yet.
+
+## 2026-12-08 — Mac (Member B) — Final-phase prep
+- Merged origin/member-a (paper section drafts, experiment protocol); run-log/ai-usage conflicts
+  resolved by keeping both sides (append-only logs).
+- scripts/label_helper.py: `--labeller {A,B}` so Member B can build/finalize labels_B.csv on the Mac.
+  Built data/labels/labels_B_worksheet.csv (360 rows, judgment columns blank, git-ignored).
+- Checks: `make db-up` healthy; `make verify-db` PASS (PostgreSQL 17.12); `make verify-corpus` PASS;
+  `pytest tests/` 576 passed, 1 skipped.

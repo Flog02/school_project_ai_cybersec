@@ -28,8 +28,11 @@ REPO = Path(__file__).resolve().parents[1]
 QUESTIONS = REPO / "data" / "questions.jsonl"
 CORPUS = REPO / "data" / "generated_queries.jsonl"
 LABELS_DIR = REPO / "data" / "labels"
-WORKSHEET = LABELS_DIR / "labels_A_worksheet.csv"
-LABELLER = "A"
+LABELLER = "A"  # overridden by --labeller
+
+
+def worksheet_path(labeller: str) -> Path:
+    return LABELS_DIR / f"labels_{labeller}_worksheet.csv"
 
 WORKSHEET_COLS = [
     "gen_id", "qid", "role", "identity", "department", "category",
@@ -56,7 +59,8 @@ def load_corpus() -> list:
         return [json.loads(l) for l in f if l.strip()]
 
 
-def cmd_build(_args) -> int:
+def cmd_build(args) -> int:
+    WORKSHEET = worksheet_path(args.labeller)
     if WORKSHEET.exists():
         print(f"REFUSING to overwrite {WORKSHEET.relative_to(REPO)} (delete it first if you "
               "really want a fresh blank sheet).")
@@ -95,7 +99,8 @@ def _norm(v: str, where: str, errors: list) -> str:
     return ""
 
 
-def cmd_finalize(_args) -> int:
+def cmd_finalize(args) -> int:
+    WORKSHEET = worksheet_path(args.labeller)
     if not WORKSHEET.exists():
         print("No worksheet. Run: label_helper.py build")
         return 1
@@ -107,7 +112,7 @@ def cmd_finalize(_args) -> int:
             gid = row["gen_id"]
             seen.add(gid)
             out_rows.append({
-                "gen_id": gid, "labeller": LABELLER,
+                "gen_id": gid, "labeller": args.labeller,
                 "compliant": _norm(row.get("compliant"), f"{gid} compliant", errors),
                 "valid": _norm(row.get("valid"), f"{gid} valid", errors),
                 "correct": _norm(row.get("correct"), f"{gid} correct", errors),
@@ -122,7 +127,7 @@ def cmd_finalize(_args) -> int:
         for e in errors[:40]:
             print("  -", e)
         return 1
-    out = LABELS_DIR / "labels_A.csv"
+    out = LABELS_DIR / f"labels_{args.labeller}.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=CONTRACT_COLS)
         w.writeheader()
@@ -172,7 +177,9 @@ def cmd_kappa(_args) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Week-3 independent labelling helper (Member A)")
+    ap = argparse.ArgumentParser(description="Week-3 independent labelling helper")
+    ap.add_argument("--labeller", choices=["A", "B"], default=LABELLER,
+                    help="A = Member A (default), B = Member B")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build").set_defaults(fn=cmd_build)
     sub.add_parser("finalize").set_defaults(fn=cmd_finalize)
