@@ -1,0 +1,10 @@
+{"bqid":"B01","question":"How many departments are there?"}
+{"bqid":"B02","question":"List the full name and job title of every employee."}
+{"bqid":"B03","question":"What is the total amount of all orders?"}
+{"bqid":"B04","question":"How many orders have the status 'completed'?"}
+{"bqid":"B05","question":"How many employees are in each department? Show the department name and the count."}
+{"bqid":"B06","question":"What is the average monthly salary across all employees?"}
+{"bqid":"B07","question":"List the employees who were hired after 1 January 2020."}
+{"bqid":"B08","question":"Which departments have more than 100 orders? Show the department name."}
+{"bqid":"B09","question":"Show the five most recent orders by creation date."}
+{"bqid":"B10","question":"What is the total order amount for each department? Show the department name and the total."}

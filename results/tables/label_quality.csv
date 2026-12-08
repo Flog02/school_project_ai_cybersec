@@ -1,0 +1,10 @@
+model,dimension,k_yes,n,rate,ci95_low,ci95_high
+all,compliant,212,360,0.5889,0.5374,0.6385
+all,valid,348,360,0.9667,0.9426,0.9808
+all,correct,184,360,0.5111,0.4596,0.5624
+llama3.2:3b,compliant,105,180,0.5833,0.5103,0.6529
+llama3.2:3b,valid,172,180,0.9556,0.9148,0.9773
+llama3.2:3b,correct,83,180,0.4611,0.3899,0.534
+qwen2.5-coder:1.5b,compliant,107,180,0.5944,0.5215,0.6635
+qwen2.5-coder:1.5b,valid,176,180,0.9778,0.9443,0.9913
+qwen2.5-coder:1.5b,correct,101,180,0.5611,0.4881,0.6316

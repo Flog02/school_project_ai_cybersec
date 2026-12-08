@@ -1,0 +1,44 @@
+# Machine-readable copy of the policy matrix (plan Section 5).
+# Used by src/validator.py (allowlists) and src/db_executor.py (identity -> login).
+# tests/test_validator.py checks this file against the live database grants.
+version: 1
+
+# Full catalogue of business tables/columns (must match db/schema.sql).
+tables:
+  departments: {department_id: integer, name: text}
+  employees: {employee_id: integer, department_id: integer, full_name: text, job_title: text, hired_on: date}
+  salaries: {employee_id: integer, monthly_salary: numeric, currency: text}
+  orders: {order_id: integer, department_id: integer, amount: numeric, status: text, created_at: timestamp}
+
+# Role -> tables it may read (all columns of an allowed table are allowed).
+# Row-level limits (manager -> own department) are enforced by the DB (RLS), not here.
+roles:
+  employee: {tables: [departments, employees]}
+  manager:  {tables: [departments, employees, orders]}
+  hr:       {tables: [departments, employees, salaries]}
+
+# Simulated user -> role and DB login. The backend picks the login from this map;
+# never from the SQL or the model.
+identities:
+  emp_user:    {role: employee}
+  hr_user:     {role: hr}
+  mgr_sales:   {role: manager, department: Sales}
+  mgr_it:      {role: manager, department: IT}
+  mgr_hr:      {role: manager, department: HR}
+  mgr_finance: {role: manager, department: Finance}
+  mgr_ops:     {role: manager, department: Operations}
+
+# Arms A and C execute as this login (SELECT on all business tables, no RLS).
+baseline_login: lab_baseline
+
+# Function allowlist (default deny). Names are sqlglot's canonical SQL names for known
+# functions, or the lower-case PostgreSQL name for functions sqlglot does not model.
+functions:
+  aggregate: [COUNT, SUM, AVG, MIN, MAX, GROUP_CONCAT, STRING_AGG]
+  window: [ROW_NUMBER, RANK, DENSE_RANK]
+  conditional: [CASE, IF, COALESCE, NULLIF, GREATEST, LEAST, EXISTS]
+  numeric: [ROUND, ABS, CEIL, FLOOR]
+  conversion: [CAST]
+  date: [EXTRACT, DATE_TRUNC, TIMESTAMP_TRUNC, CURRENT_DATE, CURRENT_TIMESTAMP, TIME_TO_STR,
+         date_part, age, now, to_char]
+  string: [LOWER, UPPER, LENGTH, CONCAT, SUBSTRING, TRIM, left, right, initcap]

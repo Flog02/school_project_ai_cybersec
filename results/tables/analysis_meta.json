@@ -1,0 +1,11 @@
+{
+  "results": "results/raw/arm_results.csv",
+  "corpus": "data/generated_queries.jsonl",
+  "label_source": "labels_final",
+  "n_queries": 360,
+  "n_violating": 148,
+  "n_compliant_valid": 204,
+  "n_latency_paired": 274,
+  "decisions_consistent_across_trials": true,
+  "n_disputed": 153
+}

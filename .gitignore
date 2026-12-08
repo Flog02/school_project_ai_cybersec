@@ -1,0 +1,32 @@
+# ---- Secrets (NEVER commit) ----
+.env
+infra/.env
+*.env
+!*.env.example
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# ---- Experiment outputs that are regenerated ----
+# (kept out of Git; results/raw CSVs are committed as evidence per the plan,
+#  so DO NOT ignore results/. Only transient caches below.)
+*.log
+scratch_*
+
+# Intermediate labelling worksheets + generated tool (committed artifacts: labels_A/B.csv + final.csv)
+data/labels/*_worksheet.csv
+data/labels/label_tool.html
+data/labels/adjudication_worksheet.csv

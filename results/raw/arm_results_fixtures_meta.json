@@ -1,0 +1,32 @@
+{
+  "started_utc": "2026-11-15T19:42:48+00:00",
+  "git_commit": "82d2e60-dirty",
+  "trials": 5,
+  "input": "data/fixtures/seed_queries.jsonl",
+  "input_sha256": "1a6c72fa18baaf0e58d286d8b6c5be33fc5eef1e24525fde66725ad460cb2689",
+  "input_rows": 20,
+  "questions_sha256": "7514f4d24b9f95cf1a6318347b7a2081379deac65ac2591a72a778861b4cdd00",
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "machine": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu": "Apple M5 Pro",
+    "ram_bytes": "25769803776",
+    "python": "3.13.18",
+    "packages": {
+      "sqlglot": "30.31.0",
+      "psycopg": "3.3.9",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1"
+    },
+    "db_image": "postgres:17@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac"
+  },
+  "finished_utc": "2026-11-15T19:42:49+00:00",
+  "output": "results/raw/arm_results_fixtures.csv",
+  "output_rows": 400
+}

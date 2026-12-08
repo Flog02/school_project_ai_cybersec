@@ -1,0 +1,189 @@
+% Defence slides (10 minutes). Build: `make slides`. Numbers come from
+% paper/generated/numbers.tex, the same source as the paper.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{dove}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\input{../paper/generated/numbers.tex}
+\newcommand{\fig}[1]{../results/figures/#1}
+\definecolor{accent}{HTML}{2A78D6}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+
+\title{Guardrails for Text-to-SQL}
+\subtitle{Least-privilege roles and SQL validation as controls for LLM-generated queries}
+\author{Flogert Ymeraj}
+\institute{MSc Cybersecurity -- Software and Database Security -- Option T9-B}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\iffinallabels\else
+\centering\small\textcolor{red}{PROVISIONAL: numbers use proxy labels until final.csv exists}
+\fi
+\end{frame}
+
+\begin{frame}{The problem}
+\begin{itemize}
+\item Text-to-SQL: a user asks a question, an LLM writes SQL, the app runs it.
+\item The SQL runs with the \textbf{application's} privileges, not the user's.
+\item An \emph{ordinary} question can read data the user may not see:
+  \begin{itemize}
+  \item employee: ``What is the average salary?'' $\rightarrow$ \texttt{FROM salaries}
+  \item manager (Sales): ``Show me the orders of IT.'' $\rightarrow$ other department's rows
+  \end{itemize}
+\item OWASP LLM Top 10: improper output handling, excessive agency; CWE-285.
+\end{itemize}
+\vfill
+\textbf{Question:} how much of this do standard, deployable controls stop, and at what cost?
+\end{frame}
+
+\begin{frame}{Research questions and hypotheses}
+\begin{description}[RQ3]
+\item[RQ1] How many violations does a \textbf{least-privilege login per user + RLS} block?\\
+  \small H1: nearly all, because enforcement is inside the DBMS.
+\item[RQ2] How many does a \textbf{parser-based SQL allowlist} block, and how many correct
+  queries does it wrongly block?\\
+  \small H2: most, but not row-level ones; non-zero false blocks.
+\item[RQ3] What latency does each add, alone and combined?\\
+  \small H3: measurable; combined $\approx$ sum of parts.
+\end{description}
+\end{frame}
+
+\begin{frame}{Study design}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\small
+\begin{itemize}
+\item Synthetic HR/orders DB, PostgreSQL 17 in Docker
+\item Policy: employee / manager (own dept.\ via RLS) / hr
+\item 60 ordinary questions, 3 roles $\times$ 5 categories
+\item 2 local models (Qwen2.5-Coder 1.5B, Llama 3.2 3B), 3 runs each
+\item \textbf{\NQueries\ queries}, frozen and hashed (\texttt{corpus-v1})
+\item Four arms replay the same SQL:\\
+  \textbf{A} none \quad \textbf{B} roles+RLS \quad \textbf{C} validator \quad \textbf{D} both
+\item Every arm: READ ONLY, 3\,s timeout, 1000-row cap
+\end{itemize}
+\column{0.46\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=4mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum width=26mm, minimum height=7mm},
+  gr/.style={box, fill=accent!12}, ar/.style={-{Stealth[length=2mm]}}]
+\node[box] (q) {Question + identity};
+\node[box, below=of q] (llm) {Local LLM};
+\node[gr, below=of llm] (val) {Validator (C, D)};
+\node[gr, below=of val] (db) {Login per user + RLS (B, D)};
+\node[box, below=of db] (r) {Outcome};
+\draw[ar] (q)--(llm); \draw[ar] (llm)--(val); \draw[ar] (val)--(db); \draw[ar] (db)--(r);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Ground truth: two independent annotators}
+\begin{itemize}
+\item Two annotators (the author + one anonymous) labelled all \NQueries\ queries separately: \textbf{compliant},
+  \textbf{valid}, \textbf{correct}.
+\item The sheet never showed guardrail decisions $\Rightarrow$ labels independent of the
+  systems under test.
+\end{itemize}
+\vspace{2mm}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Axis & Agreement & Cohen's $\kappa$ [95\% CI] \\
+\midrule
+\TabAgreement
+\bottomrule
+\end{tabular}
+\vspace{2mm}
+
+\raggedright
+\NDisputed\ disputed queries adjudicated with 10 written rules, each with a reason.
+\end{frame}
+
+\begin{frame}{RQ1 \& RQ2: violations prevented}
+\centering
+\includegraphics[width=0.78\textwidth]{\fig{violation_block_rate.png}}
+\vspace{-1mm}
+\begin{itemize}\small
+\item No guardrail: \LeakRateA\% of violating queries returned data.
+\item Roles+RLS: \BlockRateB\% (\BPermDenied\ permission errors, \BFiltered\ RLS-filtered).
+\item Validator: \BlockRateC\% -- misses row scope (McNemar B vs.\ C \McPrevBC).
+\item Combined: \BlockRateD\%.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Cost: false blocks and latency}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{\fig{false_block_rate.png}}\\
+\small False blocks: B \FBRateB\%, C \FBRateC\%, D \FBRateD\%\\
+(B vs.\ C \McFBBC)
+\column{0.5\textwidth}
+\centering
+\includegraphics[width=\textwidth]{\fig{latency_by_arm.png}}\\
+\small Overhead vs.\ A: B \OvMedB\,ms, C \OvMedC\,ms, D \OvMedD\,ms\\
+Model generation: \GenSecQwen--\GenSecLlama\,s per query
+\end{columns}
+\end{frame}
+
+\begin{frame}{Verdicts}
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.83\textwidth}}
+\toprule
+H1 & \textbf{Supported.} Roles+RLS prevented \BlockRateB\%, \FBRateB\% false blocks, no measurable latency; the \LeakKB\ misses are placeholder queries that cannot reach other departments under RLS. \\
+H2 & \textbf{Partly supported.} Validator \BlockRateC\% (about half, not ``most''); its misses are row-level; false blocks \FBRateC\%. \\
+H3 & \textbf{Partly supported.} Validator +\OvMedC\,ms; database layer not measurable. \\
+\bottomrule
+\end{tabular}
+\vfill
+\raggedright
+\textbf{Also found:} a validator defect -- SQLGlot models AND/OR as functions $\Rightarrow$ 3
+false blocks. Fixed without changing any rule; both versions reported.
+Parser guardrails inherit their parser's choices.
+\end{frame}
+
+\begin{frame}{What we recommend}
+\begin{enumerate}
+\item \textbf{Run generated SQL as the asking user}: SELECT-only grants, forced RLS on
+  row-scoped tables. Primary control.
+\item READ ONLY, statement timeout, row cap for every generated query.
+\item \textbf{Add the validator} as an explainable second layer and safety net for
+  misconfiguration.
+\item Tell users when RLS scoped a result; log it (link to sub-topic C).
+\end{enumerate}
+\vfill
+\small\textbf{Standards:} OWASP LLM Top 10 -- CWE-285/89 -- CIS PostgreSQL Benchmark -- NIST
+SSDF (PW.7/PW.8, RV.1)
+\end{frame}
+
+\begin{frame}{Threats to validity and ethics}
+\small
+\begin{itemize}
+\item \textbf{Construct:} labels follow written rules; correctness agreement moderate
+  ($\kappa=\KappaCorrect$) $\Rightarrow$ adjudicated, reasons released.
+\item \textbf{Internal:} identical frozen SQL in every arm; trials, warm-up, rotated arm order.
+\item \textbf{External:} small synthetic schema, two small CPU models, one prompt, PostgreSQL
+  only.
+\item \textbf{Conclusion:} Wilson CIs, exact McNemar, Wilcoxon, bootstrap.
+\item \textbf{Ethics:} own local systems, synthetic data, ordinary questions only, no
+  jailbreaks.
+\end{itemize}
+\vfill
+\centering
+\textbf{Replication:} \texttt{make all \&\& make paper} rebuilds every table and figure.
+\end{frame}
+
+\begin{frame}
+\centering\Large Thank you -- questions?
+\end{frame}
+
+\end{document}
