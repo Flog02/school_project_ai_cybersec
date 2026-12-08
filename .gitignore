@@ -26,5 +26,6 @@ Thumbs.db
 *.log
 scratch_*
 
-# Intermediate labelling worksheets (the committed artifacts are labels_A/B.csv + final.csv)
+# Intermediate labelling worksheets + generated tool (committed artifacts: labels_A/B.csv + final.csv)
 data/labels/*_worksheet.csv
+data/labels/label_tool.html

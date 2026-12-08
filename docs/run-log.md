@@ -342,3 +342,13 @@ Commit:    (pending)
   labels_B_worksheet.csv and ran `label_helper.py --labeller B finalize` -> data/labels/labels_B.csv
   (all cells valid). Checks: full G0001–G0360 coverage, no overlaps, no valid=no & correct=yes.
 - Totals: valid 348 yes / 12 no; compliant 212 / 148; correct 189 / 171.
+## 2026-11-16 | WINDOWS | Week-3 labelling (Member A) | Member A
+Goal:      Record Member A's independent labels for all 360 corpus queries.
+Commands:  (human judged all 360; AI transcribed into contract format) ; structural validation
+Versions:  labeller=A ; corpus-v1
+Result:    PASS - data/labels/labels_A.csv = 360 rows, all G0001..G0360 once, every cell yes/no,
+           consistency valid=no => correct=no holds. Totals: compliant 274y/86n,
+           valid 355y/5n, correct 283y/77n.
+Evidence:  data/labels/labels_A.csv
+Problems:  none  | Fix: -
+Commit:    (pending)
