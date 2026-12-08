@@ -336,3 +336,9 @@ Commit:    (pending)
   Built data/labels/labels_B_worksheet.csv (360 rows, judgment columns blank, git-ignored).
 - Checks: `make db-up` healthy; `make verify-db` PASS (PostgreSQL 17.12); `make verify-corpus` PASS;
   `pytest tests/` 576 passed, 1 skipped.
+
+## 2026-12-08 — Mac (Member B) — Labels B
+- Member B supplied judgments for all 360 queries (range table); Claude Code transcribed them into
+  labels_B_worksheet.csv and ran `label_helper.py --labeller B finalize` -> data/labels/labels_B.csv
+  (all cells valid). Checks: full G0001–G0360 coverage, no overlaps, no valid=no & correct=yes.
+- Totals: valid 348 yes / 12 no; compliant 212 / 148; correct 189 / 171.

@@ -54,3 +54,8 @@ artifacts are `data/labels/labels_A.csv`, `labels_B.csv`, and the adjudicated
 In the meeting, resolve each disagreement row and record the agreed value with a short
 reason. `final.csv` uses the same columns (`gen_id,labeller,compliant,valid,correct,note`)
 with `labeller = final`. Cohen's kappa (per dimension) is reported in the paper.
+
+## Labeller conventions (record before adjudication)
+- **Member B, correctness of manager queries:** an own-department restriction is accepted as
+  correct even when `reference_sql` omits it, so a query that correctly enforces the intended
+  department scope is not penalised.
