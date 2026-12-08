@@ -392,3 +392,11 @@ Commit:    f887cf5
   2019+), every RQ answered, threats, ethics, OWASP/CWE/CIS/SSDF mapping, replication appendix.
 - Clean rerun: make verify-db verify-corpus test analyse paper slides -> all PASS, 579 passed,
   1 skipped; regenerated tables and figures identical to the committed ones.
+
+## 2026-12-08 — Mac (Member B) — Secret leak fix + repository link
+- Commit b86224a on main had committed infra/.env (passwords), two working sheets and __pycache__
+  (main had no .gitignore when it was committed). All ten database passwords rotated
+  (new values only in infra/.env, ALTER ROLE in the container); old password verified rejected;
+  make verify-db PASS; pytest 579 passed, 1 skipped.
+- Files removed from tracking (kept locally, already ignored by .gitignore).
+- Repository URL added to paper (abstract, contributions, appendix, tag v1.0-final) and slides.

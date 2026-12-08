@@ -51,7 +51,7 @@ access policy with two independent labellers and adjudication. Without a guardra
 \FBRateB\%, \FBRateC\% and \FBRateD\% of compliant queries. The database layer added no
 measurable latency (\OvMedB\,ms median); the validator added \OvMedC\,ms, far below model
 generation time. We release the corpus, labels, harness and analysis as a one-command
-replication package.
+replication package at \url{https://github.com/Flog02/school_project_ai_cybersec}.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -99,7 +99,8 @@ generated queries judged for policy compliance, validity and correctness by two 
 with agreement statistics and adjudication. (3)~Evidence that the two layers fail in
 different places, including a validator defect caused by a parser modelling choice that only
 the frozen corpus revealed. (4)~A replication package that rebuilds every table and figure
-with one command.
+with one command, released at
+\url{https://github.com/Flog02/school_project_ai_cybersec}.
 
 % =====================================================================================
 \section{Background and Related Work}
@@ -596,7 +597,9 @@ arXiv:2409.12186, 2024.
 \end{thebibliography}
 
 \appendix[Replication]
-Clone the repository at the tagged release, copy \texttt{infra/.env.example} to
+The replication package is the public repository
+\url{https://github.com/Flog02/school_project_ai_cybersec}. Clone it at the tag
+\texttt{v1.0-final}, copy \texttt{infra/.env.example} to
 \texttt{infra/.env}, and run \texttt{make all}, then \texttt{make paper}. Model generation is
 the only step that needs the second machine; the frozen corpus is committed, so every other
 step reruns from it. Table~\ref{tab:repl} lists what produces each artefact.
