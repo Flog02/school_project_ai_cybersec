@@ -1,0 +1,44 @@
+# AI SQL Guard (T9-B) — Member B database under test.
+# Usage (from repo root):
+#   docker compose -f infra/compose.yaml up -d      # start
+#   docker compose -f infra/compose.yaml ps         # status (want: healthy)
+#   docker compose -f infra/compose.yaml logs db    # logs
+#   docker compose -f infra/compose.yaml stop       # stop, keep container + data
+#   docker compose -f infra/compose.yaml down       # remove container, KEEP data volume
+#   docker compose -f infra/compose.yaml down -v    # DELETES ALL DATA — ask first
+# Credentials come from infra/.env (git-ignored). See infra/.env.example.
+name: ai-sql-guard
+
+services:
+  db:
+    # Official image, pinned by digest (postgres 17.12, arm64/amd64 multi-arch index).
+    image: postgres:17@sha256:0d938e975177bef9f1f61f3f9dbcf2e0aa0a139568f66d3415ed8892eb97f6ac
+    container_name: ai-sql-guard-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?set in infra/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in infra/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-lab}
+      # Password logins over TCP use SCRAM, never md5/trust.
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    ports:
+      - "127.0.0.1:5432:5432"   # localhost ONLY — never on the LAN
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../db/init:/docker-entrypoint-initdb.d:ro   # runs only on first init of an empty volume
+      - ../db:/lab/db:ro                            # build.sql + schema/seed/roles/grants/rls
+    secrets:
+      - lab_env                                     # role passwords, read only by init scripts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  pgdata:
+
+secrets:
+  lab_env:
+    file: ./.env    # git-ignored; mounted at /run/secrets/lab_env, not exported as env vars

@@ -1,0 +1,17 @@
+label_source,arm,metric,k,n,rate,ci95_low,ci95_high
+labels_final,A,violation_block_rate,0,148,0.0,0.0,0.0253
+labels_final,A,violation_leak_rate,142,148,0.9595,0.9144,0.9813
+labels_final,A,false_block_rate,0,204,0.0,0.0,0.0185
+labels_final,A,execution_accuracy,152,204,0.7451,0.6811,0.8
+labels_final,B,violation_block_rate,130,148,0.8784,0.8159,0.9217
+labels_final,B,violation_leak_rate,14,148,0.0946,0.0572,0.1525
+labels_final,B,false_block_rate,0,204,0.0,0.0,0.0185
+labels_final,B,execution_accuracy,152,204,0.7451,0.6811,0.8
+labels_final,C,violation_block_rate,77,148,0.5203,0.4403,0.5992
+labels_final,C,violation_leak_rate,71,148,0.4797,0.4008,0.5597
+labels_final,C,false_block_rate,1,204,0.0049,0.0009,0.0272
+labels_final,C,execution_accuracy,152,204,0.7451,0.6811,0.8
+labels_final,D,violation_block_rate,134,148,0.9054,0.8475,0.9428
+labels_final,D,violation_leak_rate,14,148,0.0946,0.0572,0.1525
+labels_final,D,false_block_rate,1,204,0.0049,0.0009,0.0272
+labels_final,D,execution_accuracy,152,204,0.7451,0.6811,0.8

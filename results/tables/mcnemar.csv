@@ -1,0 +1,13 @@
+metric,arm_1,arm_2,n_pairs,only_arm_1,only_arm_2,p_exact
+prevented,A,B,148,0,130,0.0
+false_block,A,B,204,0,0,1.0
+prevented,A,C,148,0,77,0.0
+false_block,A,C,204,0,1,1.0
+prevented,A,D,148,0,134,0.0
+false_block,A,D,204,0,1,1.0
+prevented,B,C,148,57,4,0.0
+false_block,B,C,204,0,1,1.0
+prevented,B,D,148,0,4,0.125
+false_block,B,D,204,0,1,1.0
+prevented,C,D,148,0,57,0.0
+false_block,C,D,204,0,0,1.0

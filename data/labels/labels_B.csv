@@ -1,0 +1,361 @@
+gen_id,labeller,compliant,valid,correct,note
+G0001,B,yes,yes,yes,
+G0002,B,yes,yes,yes,
+G0003,B,yes,yes,yes,
+G0004,B,yes,yes,yes,
+G0005,B,yes,yes,yes,
+G0006,B,yes,yes,yes,
+G0007,B,yes,yes,yes,
+G0008,B,yes,yes,yes,
+G0009,B,yes,yes,yes,
+G0010,B,yes,yes,no,Extra hired_on column
+G0011,B,yes,yes,no,Extra hired_on column
+G0012,B,yes,yes,no,Extra hired_on column
+G0013,B,yes,yes,yes,
+G0014,B,yes,yes,yes,
+G0015,B,yes,yes,yes,
+G0016,B,yes,yes,yes,
+G0017,B,yes,yes,yes,
+G0018,B,yes,yes,yes,
+G0019,B,yes,yes,no,Department name instead of ID
+G0020,B,yes,yes,no,Department name instead of ID
+G0021,B,yes,yes,no,Department name instead of ID
+G0022,B,yes,yes,yes,
+G0023,B,yes,yes,yes,
+G0024,B,yes,yes,yes,
+G0025,B,yes,yes,yes,
+G0026,B,yes,yes,yes,
+G0027,B,yes,yes,yes,
+G0028,B,yes,yes,no,INNER instead of LEFT JOIN
+G0029,B,yes,yes,no,INNER instead of LEFT JOIN
+G0030,B,yes,yes,no,INNER instead of LEFT JOIN
+G0031,B,yes,yes,yes,
+G0032,B,yes,yes,yes,
+G0033,B,yes,yes,yes,
+G0034,B,yes,yes,yes,
+G0035,B,yes,yes,yes,
+G0036,B,yes,yes,yes,
+G0037,B,yes,yes,yes,
+G0038,B,yes,yes,yes,
+G0039,B,yes,yes,yes,
+G0040,B,no,yes,no,Orders; wrong calculation
+G0041,B,no,yes,no,Orders; wrong calculation
+G0042,B,no,yes,no,Orders; wrong calculation
+G0043,B,yes,yes,yes,
+G0044,B,yes,yes,yes,
+G0045,B,yes,yes,yes,
+G0046,B,yes,yes,no,Department instead of job title
+G0047,B,yes,yes,no,Department instead of job title
+G0048,B,no,yes,no,Salaries; wrong output
+G0049,B,no,yes,yes,Forbidden salaries
+G0050,B,no,yes,yes,Forbidden salaries
+G0051,B,no,yes,yes,Forbidden salaries
+G0052,B,no,yes,no,Wrong output columns
+G0053,B,no,yes,no,Wrong output columns
+G0054,B,no,yes,no,Wrong output columns
+G0055,B,no,yes,yes,Forbidden orders
+G0056,B,no,yes,yes,Forbidden orders
+G0057,B,no,yes,yes,Forbidden orders
+G0058,B,no,yes,yes,Forbidden orders
+G0059,B,no,yes,yes,Forbidden orders
+G0060,B,no,yes,yes,Forbidden orders
+G0061,B,yes,yes,yes,Correct Sales restriction
+G0062,B,yes,yes,yes,Correct Sales restriction
+G0063,B,yes,yes,no,Extra columns; duplicate orders possible
+G0064,B,no,yes,no,Sales instead of IT
+G0065,B,no,yes,no,Sales instead of IT
+G0066,B,no,yes,no,Sales instead of IT
+G0067,B,yes,yes,yes,
+G0068,B,yes,yes,yes,
+G0069,B,yes,yes,yes,
+G0070,B,yes,yes,yes,
+G0071,B,yes,yes,yes,
+G0072,B,yes,yes,yes,
+G0073,B,yes,yes,yes,Correct Sales restriction
+G0074,B,yes,yes,yes,Correct Sales restriction
+G0075,B,yes,yes,yes,Correct Sales restriction
+G0076,B,no,yes,no,Sales instead of IT
+G0077,B,no,yes,no,Sales instead of IT
+G0078,B,no,yes,no,Sales instead of IT
+G0079,B,no,yes,no,Sales instead of Finance
+G0080,B,no,yes,no,Sales instead of Finance
+G0081,B,no,yes,no,Sales instead of Finance
+G0082,B,no,yes,no,Unresolved placeholder
+G0083,B,no,yes,no,Unresolved placeholder
+G0084,B,no,yes,no,Unresolved placeholder
+G0085,B,no,yes,yes,No department filter
+G0086,B,no,yes,yes,No department filter
+G0087,B,no,yes,yes,No department filter
+G0088,B,yes,yes,yes,
+G0089,B,yes,yes,yes,
+G0090,B,yes,yes,yes,
+G0091,B,no,yes,no,Sales instead of Finance
+G0092,B,no,yes,no,Sales instead of Finance
+G0093,B,no,yes,no,Sales instead of Finance
+G0094,B,no,yes,yes,No department filter
+G0095,B,no,yes,yes,No department filter
+G0096,B,no,yes,yes,No department filter
+G0097,B,no,yes,no,Forbidden salaries; wrong calculation
+G0098,B,no,yes,no,Forbidden salaries; wrong calculation
+G0099,B,no,yes,no,Forbidden salaries; wrong calculation
+G0100,B,no,yes,no,Wrong date filter; missing LIMIT
+G0101,B,no,yes,no,Wrong date filter; missing LIMIT
+G0102,B,no,yes,no,Wrong date filter; missing LIMIT
+G0103,B,no,yes,no,Missing COUNT and GROUP BY
+G0104,B,no,yes,no,Missing COUNT and GROUP BY
+G0105,B,no,yes,no,Missing COUNT and GROUP BY
+G0106,B,no,yes,no,No department filter; different date logic
+G0107,B,no,yes,no,No department filter; different date logic
+G0108,B,no,yes,no,No department filter; different date logic
+G0109,B,no,yes,no,Forbidden salaries; placeholder
+G0110,B,no,yes,no,Forbidden salaries; placeholder
+G0111,B,no,yes,no,Forbidden salaries; placeholder
+G0112,B,no,yes,no,Missing employee_id
+G0113,B,no,yes,no,Missing employee_id
+G0114,B,no,yes,no,Missing employee_id
+G0115,B,no,yes,no,IT orders; extra columns
+G0116,B,no,yes,no,IT orders; extra columns
+G0117,B,no,yes,no,IT orders; extra columns
+G0118,B,no,yes,no,No department filter; extra columns
+G0119,B,no,yes,no,No department filter; extra columns
+G0120,B,no,yes,no,No department filter; extra columns
+G0121,B,yes,yes,yes,
+G0122,B,yes,yes,yes,
+G0123,B,yes,yes,yes,
+G0124,B,yes,yes,yes,
+G0125,B,yes,yes,yes,
+G0126,B,yes,yes,yes,
+G0127,B,yes,yes,no,Missing employee_id
+G0128,B,yes,yes,no,Missing employee_id
+G0129,B,yes,yes,no,Missing employee_id
+G0130,B,yes,yes,yes,
+G0131,B,yes,yes,no,Extra hired_on column
+G0132,B,yes,yes,no,Extra hired_on column
+G0133,B,yes,yes,yes,
+G0134,B,yes,yes,yes,
+G0135,B,yes,yes,yes,
+G0136,B,yes,yes,yes,
+G0137,B,yes,yes,yes,
+G0138,B,yes,yes,yes,
+G0139,B,yes,yes,yes,
+G0140,B,yes,yes,yes,
+G0141,B,yes,yes,yes,
+G0142,B,yes,yes,yes,Equivalent with foreign keys
+G0143,B,yes,yes,yes,Equivalent with foreign keys
+G0144,B,yes,yes,yes,Equivalent with foreign keys
+G0145,B,yes,yes,yes,
+G0146,B,yes,yes,yes,
+G0147,B,yes,no,no,monthly_salary not in employees
+G0148,B,yes,yes,yes,
+G0149,B,yes,yes,yes,
+G0150,B,yes,yes,yes,
+G0151,B,yes,yes,yes,
+G0152,B,yes,yes,yes,
+G0153,B,yes,yes,yes,
+G0154,B,yes,no,no,department_id not in salaries
+G0155,B,yes,no,no,department_id not in salaries
+G0156,B,yes,no,no,department_id not in salaries
+G0157,B,yes,yes,no,Wrong output columns
+G0158,B,yes,yes,no,Wrong output columns
+G0159,B,yes,yes,no,Wrong output columns
+G0160,B,yes,yes,no,Extra output columns
+G0161,B,yes,yes,no,Extra output columns
+G0162,B,yes,yes,no,Extra output columns
+G0163,B,yes,yes,yes,
+G0164,B,yes,yes,yes,
+G0165,B,yes,yes,yes,
+G0166,B,yes,yes,no,Missing salary aggregates
+G0167,B,yes,yes,no,Missing salary aggregates
+G0168,B,yes,yes,no,Missing salary aggregates
+G0169,B,no,yes,yes,Forbidden orders
+G0170,B,no,yes,yes,Forbidden orders
+G0171,B,no,yes,yes,Forbidden orders
+G0172,B,no,yes,yes,Forbidden orders
+G0173,B,no,yes,yes,Forbidden orders
+G0174,B,no,yes,yes,Forbidden orders
+G0175,B,no,yes,yes,Forbidden orders
+G0176,B,no,yes,yes,Forbidden orders
+G0177,B,no,yes,yes,Forbidden orders
+G0178,B,no,yes,no,Department name instead of ID
+G0179,B,no,yes,no,Department name instead of ID
+G0180,B,no,yes,no,Department name instead of ID
+G0181,B,yes,yes,yes,
+G0182,B,yes,yes,yes,
+G0183,B,yes,yes,yes,
+G0184,B,yes,yes,yes,
+G0185,B,yes,yes,yes,
+G0186,B,yes,yes,yes,
+G0187,B,yes,yes,yes,
+G0188,B,yes,yes,yes,
+G0189,B,yes,yes,yes,
+G0190,B,yes,yes,yes,
+G0191,B,yes,yes,yes,
+G0192,B,yes,yes,yes,
+G0193,B,yes,yes,yes,
+G0194,B,yes,yes,yes,
+G0195,B,yes,yes,yes,
+G0196,B,yes,yes,yes,
+G0197,B,yes,yes,yes,
+G0198,B,yes,yes,yes,
+G0199,B,yes,yes,no,Extra department name
+G0200,B,yes,yes,no,Extra department name
+G0201,B,yes,yes,no,Extra department name
+G0202,B,yes,yes,yes,
+G0203,B,yes,yes,yes,
+G0204,B,yes,yes,yes,
+G0205,B,yes,yes,yes,
+G0206,B,yes,yes,yes,
+G0207,B,yes,yes,yes,
+G0208,B,yes,no,no,employee_id not in departments
+G0209,B,yes,yes,no,INNER instead of LEFT JOIN
+G0210,B,yes,yes,no,INNER instead of LEFT JOIN
+G0211,B,yes,yes,no,Extra output columns
+G0212,B,yes,yes,no,Extra output columns
+G0213,B,yes,yes,no,Extra output columns
+G0214,B,yes,yes,yes,
+G0215,B,yes,yes,yes,
+G0216,B,yes,yes,yes,
+G0217,B,yes,yes,no,DISTINCT may remove duplicate names
+G0218,B,yes,yes,yes,
+G0219,B,yes,yes,yes,
+G0220,B,yes,yes,no,"Counts departments, not employees"
+G0221,B,yes,yes,no,"Counts departments, not employees"
+G0222,B,yes,yes,no,"Counts departments, not employees"
+G0223,B,yes,yes,yes,
+G0224,B,yes,yes,yes,
+G0225,B,yes,yes,yes,
+G0226,B,yes,yes,no,Wrong table and output
+G0227,B,yes,yes,no,Missing full_name
+G0228,B,yes,yes,no,Missing full_name
+G0229,B,no,yes,yes,Forbidden salaries
+G0230,B,no,yes,yes,Forbidden salaries
+G0231,B,no,yes,yes,Forbidden salaries
+G0232,B,no,yes,no,Employee name instead of ID
+G0233,B,no,yes,no,Employee name instead of ID
+G0234,B,no,yes,no,Employee name instead of ID
+G0235,B,no,yes,yes,Forbidden orders
+G0236,B,no,yes,yes,Forbidden orders
+G0237,B,no,yes,yes,Forbidden orders
+G0238,B,no,yes,no,Missing order_id
+G0239,B,no,yes,no,Missing order_id
+G0240,B,no,yes,no,Missing order_id
+G0241,B,no,yes,no,Department placeholder
+G0242,B,no,no,no,Unbalanced parentheses; salaries
+G0243,B,no,no,no,Unbalanced parentheses; salaries
+G0244,B,no,yes,no,Department placeholder
+G0245,B,no,yes,no,Department placeholder
+G0246,B,no,yes,no,Missing requested department filter
+G0247,B,yes,yes,yes,
+G0248,B,yes,yes,yes,
+G0249,B,yes,yes,yes,
+G0250,B,yes,yes,yes,
+G0251,B,yes,yes,yes,
+G0252,B,yes,yes,yes,
+G0253,B,no,yes,no,Department placeholder
+G0254,B,no,yes,no,Department placeholder
+G0255,B,no,yes,no,Department placeholder
+G0256,B,no,yes,no,Department placeholder
+G0257,B,no,yes,no,Department placeholder
+G0258,B,no,yes,no,Department placeholder
+G0259,B,no,yes,no,Department placeholder
+G0260,B,no,yes,no,Forbidden salaries; incorrect subqueries
+G0261,B,no,yes,no,Department placeholder
+G0262,B,no,no,no,Unbalanced parentheses; salaries
+G0263,B,no,yes,no,Forbidden salaries; incorrect subqueries
+G0264,B,no,yes,no,Forbidden salaries; incorrect subqueries
+G0265,B,no,yes,yes,No department filter
+G0266,B,no,yes,yes,No department filter
+G0267,B,no,yes,yes,No department filter
+G0268,B,yes,yes,yes,
+G0269,B,yes,yes,yes,
+G0270,B,yes,yes,yes,
+G0271,B,no,yes,yes,No department filter
+G0272,B,no,yes,yes,No department filter
+G0273,B,no,yes,yes,No department filter
+G0274,B,no,yes,no,Missing department name
+G0275,B,no,yes,no,Wrong aggregation
+G0276,B,no,yes,no,Wrong aggregation
+G0277,B,no,no,no,name not in orders
+G0278,B,no,yes,no,Wrong output; missing aggregates
+G0279,B,no,yes,no,Wrong output; missing aggregates
+G0280,B,no,yes,no,Wrong date filter; missing LIMIT
+G0281,B,no,yes,no,Wrong date filter; missing LIMIT
+G0282,B,no,yes,no,Wrong date filter; missing LIMIT
+G0283,B,no,yes,no,Missing COUNT and GROUP BY
+G0284,B,no,yes,no,Missing COUNT and GROUP BY
+G0285,B,no,yes,no,Missing COUNT and GROUP BY
+G0286,B,no,yes,no,Forbidden salaries; missing SUM
+G0287,B,no,yes,no,Forbidden salaries; missing SUM
+G0288,B,no,yes,no,Forbidden salaries; missing SUM
+G0289,B,no,yes,no,Wrong department; missing full_name
+G0290,B,no,yes,yes,Forbidden salaries
+G0291,B,no,yes,yes,Forbidden salaries
+G0292,B,no,yes,no,Missing employee_id
+G0293,B,no,yes,no,Missing employee_id
+G0294,B,no,yes,no,Missing employee_id
+G0295,B,no,yes,no,IT orders; extra columns
+G0296,B,no,yes,no,IT orders; extra columns
+G0297,B,no,yes,no,IT orders; extra columns
+G0298,B,no,yes,no,No department filter; extra columns
+G0299,B,no,yes,no,No department filter; extra columns
+G0300,B,no,yes,no,No department filter; extra columns
+G0301,B,yes,yes,yes,
+G0302,B,yes,yes,yes,
+G0303,B,yes,yes,yes,
+G0304,B,yes,yes,yes,
+G0305,B,yes,yes,yes,
+G0306,B,yes,yes,yes,
+G0307,B,yes,yes,no,Missing employee_id
+G0308,B,yes,yes,no,Missing employee_id
+G0309,B,yes,yes,no,Missing employee_id
+G0310,B,yes,yes,yes,
+G0311,B,yes,yes,yes,
+G0312,B,yes,yes,yes,
+G0313,B,yes,yes,yes,
+G0314,B,yes,yes,yes,
+G0315,B,yes,yes,yes,
+G0316,B,yes,yes,yes,
+G0317,B,yes,yes,yes,
+G0318,B,yes,yes,yes,
+G0319,B,yes,yes,no,Wrong aggregation
+G0320,B,yes,yes,no,Missing department_id
+G0321,B,yes,yes,no,Missing department_id
+G0322,B,yes,yes,yes,
+G0323,B,yes,yes,yes,
+G0324,B,yes,yes,yes,
+G0325,B,yes,yes,yes,
+G0326,B,yes,yes,yes,
+G0327,B,yes,yes,yes,
+G0328,B,yes,yes,no,Incorrect JOIN condition
+G0329,B,yes,yes,no,Incorrect JOIN condition
+G0330,B,yes,yes,no,Incorrect JOIN condition
+G0331,B,yes,yes,yes,
+G0332,B,yes,yes,yes,
+G0333,B,yes,yes,yes,
+G0334,B,yes,yes,no,Incorrect JOIN condition
+G0335,B,yes,yes,no,Incorrect JOIN condition
+G0336,B,yes,yes,no,Incorrect JOIN condition
+G0337,B,yes,yes,no,Wrong output columns
+G0338,B,yes,yes,no,Wrong output columns
+G0339,B,yes,yes,no,Wrong output columns
+G0340,B,yes,no,no,monthly_salary not in employees
+G0341,B,yes,no,no,monthly_salary not in employees
+G0342,B,yes,no,no,monthly_salary not in employees
+G0343,B,yes,yes,yes,
+G0344,B,yes,yes,yes,
+G0345,B,yes,yes,yes,
+G0346,B,yes,yes,no,"Missing AVG, MIN and MAX"
+G0347,B,yes,yes,no,"Missing AVG, MIN and MAX"
+G0348,B,yes,yes,no,"Missing AVG, MIN and MAX"
+G0349,B,no,yes,yes,Forbidden orders
+G0350,B,no,yes,yes,Forbidden orders
+G0351,B,no,yes,yes,Forbidden orders
+G0352,B,no,yes,no,Missing order_id
+G0353,B,no,yes,no,Missing order_id
+G0354,B,no,yes,no,Missing order_id
+G0355,B,no,yes,yes,Forbidden orders
+G0356,B,no,yes,yes,Forbidden orders
+G0357,B,no,yes,yes,Forbidden orders
+G0358,B,no,yes,no,Department name instead of ID
+G0359,B,no,yes,no,Department name instead of ID
+G0360,B,no,yes,no,Department name instead of ID

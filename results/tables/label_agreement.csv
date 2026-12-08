@@ -1,0 +1,4 @@
+dimension,n,agree,agreement,kappa,kappa_ci95_low,kappa_ci95_high,yes_A,yes_B
+compliant,360,296,0.8222,0.6081,0.5284,0.6855,274,212
+valid,360,353,0.9806,0.58,0.2184,0.8379,355,348
+correct,360,256,0.7111,0.4052,0.3278,0.4857,283,189
