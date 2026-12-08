@@ -371,3 +371,16 @@ Commit:    f887cf5
 ## 2026-12-08 — Mac (Member B) — Slides + replication README
 - slides/slides.tex (11 slides, numbers from paper/generated/numbers.tex); `make slides` OK.
 - README.md: deliverables, one-command replication, artefact map. pytest 579 passed, 1 skipped.
+
+## 2026-12-08 — Mac (Member B) — Adjudication and final results
+- Adjudication rules Q1–Q10 decided by Flogert Ymeraj (docs/labelling.md); applied to all
+  175 disputed answers (153 queries), each covered by exactly one rule; Q8 verified on
+  PostgreSQL (42703 x4, 42601 x3); no agreed label conflicts with the rules; identical SQL
+  within a question always has identical labels.
+- `scripts/adjudicate.py finalize` -> data/labels/final.csv (360 rows). `make paper slides`:
+  label_source = labels_final; numbers independently recomputed from final.csv and raw results: all match.
+- Final: violating 148; prevented A 0, B 130 (87.8%), C 77 (52.0%), D 134 (90.5%);
+  false blocks 0/0/1/1 of 204. B/D misses = 14 placeholder manager queries (empty under RLS).
+- Fix: src/analysis.py uses final.csv only when it covers every analysed gen_id (fixtures test).
+- Paper/slides: sole author, anonymous second annotator, H2 now "partly supported".
+  Reference SQL of Q031 and Q037 flagged. pytest: 579 passed, 1 skipped.

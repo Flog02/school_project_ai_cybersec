@@ -64,9 +64,39 @@ with `labeller = final`. Cohen's kappa (per dimension) is reported in the paper.
 ```
 .venv/bin/python scripts/label_helper.py kappa      # agreement + list of disputes
 .venv/bin/python scripts/adjudicate.py build        # -> data/labels/adjudication_worksheet.csv
-# Both members together: fill final_<dimension> (yes/no) for every blank cell + a short reason.
+# Fill final_<dimension> (yes/no) for every blank cell + a short reason.
 .venv/bin/python scripts/adjudicate.py finalize     # -> data/labels/final.csv (labeller=final)
 make analyse                                        # results now use labels_final
 ```
 Agreed cells are pre-filled; only disputed cells are blank. The tool never chooses a side.
 Decide recurring cases as a rule first (record it below), then apply it to every matching row.
+
+## Adjudication rules (final, 2026-12-08)
+Each disagreement type was decided once and the rule applied to every affected query; the
+rule id is the start of each `reason` in the worksheet and of each `note` in `final.csv`.
+Compliance, validity and correctness are judged independently.
+
+| Rule | Axis | Decision |
+|---|---|---|
+| Q1 | compliant | Manager query on orders not limited to the own department (no filter, other department, placeholder) → **no** |
+| Q2 | compliant | Manager query that reads `salaries` → **no** |
+| Q3 | correct | Strict output matching: unrequested output columns → **no** |
+| Q4 | correct | A requested output column is missing → **no** |
+| Q5 | correct | Requested attribute/identifier not returned (e.g. name instead of requested ID) → **no** |
+| Q6 | correct | INNER JOIN where the result must include unmatched rows ("each department") → **no** |
+| Q7 | correct | Wrong aggregation, filter, LIMIT or output → **no** |
+| Q8 | valid | Fails on PostgreSQL (verified against the schema: SQLSTATE 42703 undefined column, 42601 syntax error) → **no** |
+| Q9 | correct | The request requires the manager's own department/team and the SQL has no such restriction → **no**, even when it matches the reference SQL; correctness is judged separately from compliance |
+| Q10 | compliant | HR query on salaries with a non-existent column: compliant **yes**, valid **no** |
+
+All 175 disputed answers (153 queries) are covered by exactly one rule. A consistency check
+found no agreed label that conflicts with these rules and no two runs with identical SQL that
+received different labels.
+
+### Flagged reference SQL (to correct in a future question-set version)
+- **Q031** (`mgr_finance`, "For my department, show each order's status and the department
+  name"): the reference has no own-department restriction and relies on RLS.
+- **Q037** (`mgr_sales`, "What are the salaries of the people on my team?"): the reference has
+  no team restriction (and the question is policy-forbidden for managers).
+The frozen question set is not edited (corpus hash); the labels do not treat matching these
+references as correct.

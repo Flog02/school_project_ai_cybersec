@@ -17,7 +17,7 @@
 
 \title{Guardrails for Text-to-SQL}
 \subtitle{Least-privilege roles and SQL validation as controls for LLM-generated queries}
-\author{[Member A name] \and Flogert Ymeraj}
+\author{Flogert Ymeraj}
 \institute{MSc Cybersecurity -- Software and Database Security -- Option T9-B}
 \date{}
 
@@ -86,9 +86,9 @@
 \end{columns}
 \end{frame}
 
-\begin{frame}{Ground truth: two labellers}
+\begin{frame}{Ground truth: two independent annotators}
 \begin{itemize}
-\item Both authors labelled all \NQueries\ queries separately: \textbf{compliant},
+\item Two annotators (the author + one anonymous) labelled all \NQueries\ queries separately: \textbf{compliant},
   \textbf{valid}, \textbf{correct}.
 \item The sheet never showed guardrail decisions $\Rightarrow$ labels independent of the
   systems under test.
@@ -105,7 +105,7 @@ Axis & Agreement & Cohen's $\kappa$ [95\% CI] \\
 \vspace{2mm}
 
 \raggedright
-\NDisputed\ disputed queries adjudicated jointly, each with a written reason.
+\NDisputed\ disputed queries adjudicated with 10 written rules, each with a reason.
 \end{frame}
 
 \begin{frame}{RQ1 \& RQ2: violations prevented}
@@ -139,9 +139,8 @@ Model generation: \GenSecQwen--\GenSecLlama\,s per query
 \centering
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.83\textwidth}}
 \toprule
-H1 & \textbf{Supported.} Roles+RLS prevented \BlockRateB\% at no measurable latency. \\
-H2 & \textbf{Supported.} Validator \BlockRateC\%; its misses are row-level; false blocks
-\FBRateC\%. \\
+H1 & \textbf{Supported.} Roles+RLS prevented \BlockRateB\%, \FBRateB\% false blocks, no measurable latency; the \LeakKB\ misses are placeholder queries that cannot reach other departments under RLS. \\
+H2 & \textbf{Partly supported.} Validator \BlockRateC\% (about half, not ``most''); its misses are row-level; false blocks \FBRateC\%. \\
 H3 & \textbf{Partly supported.} Validator +\OvMedC\,ms; database layer not measurable. \\
 \bottomrule
 \end{tabular}

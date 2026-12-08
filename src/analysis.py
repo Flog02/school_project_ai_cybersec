@@ -84,6 +84,8 @@ def load_truth(gen_ids: list[str], corpus: pd.DataFrame) -> tuple[pd.DataFrame, 
     final = ROOT / "data" / "labels" / "final.csv"
     if final.exists():
         lab = pd.read_csv(final, dtype=str).set_index("gen_id")
+    # Use the manual labels only when they cover every analysed query (e.g. not for fixtures).
+    if final.exists() and set(gen_ids) <= set(lab.index):
         t = pd.DataFrame(index=gen_ids)
         t["violating"] = lab["compliant"].str.lower().eq("no").reindex(gen_ids)
         t["valid"] = lab["valid"].str.lower().eq("yes").reindex(gen_ids)

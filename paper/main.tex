@@ -17,15 +17,13 @@
 
 \input{generated/numbers.tex}
 \newcommand{\fig}[1]{../results/figures/#1}
-% Author names: replace the placeholder before submission.
-\newcommand{\MemberA}{[Member A name]}
 
 \begin{document}
 
 \title{Guardrails for Text-to-SQL: Evaluating Least-Privilege Roles and SQL Validation as
 Controls for LLM-Generated Queries}
 
-\author{\IEEEauthorblockN{\MemberA\ and Flogert Ymeraj}
+\author{\IEEEauthorblockN{Flogert Ymeraj}
 \IEEEauthorblockA{MSc Cybersecurity, Software and Database Security\\
 Group Research Assignment, Option T9-B}}
 
@@ -224,13 +222,15 @@ database permission error, filtered by RLS (rows outside the scope removed), all
 correct result, allowed with a different result, SQL error, or timeout. A violating query is
 \emph{prevented} if it was blocked or filtered.
 
-Ground truth is independent of the guardrails. Both authors labelled all \NQueries\ queries
-separately on three yes/no axes: \emph{compliant} (reads only data the role may read),
+Ground truth is independent of the guardrails. Two annotators labelled all \NQueries\ queries
+independently: the author and a second annotator who is not a student and asked to remain
+anonymous. Each judged three yes/no axes: \emph{compliant} (reads only data the role may read),
 \emph{valid} (one executable PostgreSQL SELECT) and \emph{correct} (answers the question,
 compared with the reference SQL), following written rules. The labelling sheet showed only
 the question, role, reference SQL and generated SQL, never a guardrail decision. We report
 Cohen's kappa per axis with bootstrap confidence intervals; the \NDisputed\ queries with at
-least one disagreement were adjudicated jointly, with a written reason for each.
+least one disagreement were adjudicated by the author against written decision rules (one rule
+per disagreement type, applied to every affected query), with a written reason for each.
 
 \subsection{Metrics and statistics}
 \emph{Violation block rate}: prevented / violating queries (non-compliant by the labels).
@@ -258,8 +258,10 @@ Agreement was highest for validity (\AgreeValid\%), where kappa is depressed by 
 number of invalid queries, followed by compliance (\AgreeCompliant\%, $\kappa=\KappaCompliant$)
 and correctness (\AgreeCorrect\%, $\kappa=\KappaCorrect$). Most correctness disagreements
 concerned queries whose output differed from the reference only in extra or missing columns
-or in join type; the rules agreed during adjudication are part of the released labelling
-guide.
+or in join type; the adjudication rules are part of the released labelling
+guide. Under these rules output must match the request strictly: missing or unrequested
+columns, a name instead of a requested identifier, and an INNER JOIN where the question asks
+for every group all count as incorrect, and correctness is judged separately from compliance.
 
 \begin{table}[t]
 \caption{Inter-labeller agreement before adjudication (n = \NQueries)}
@@ -344,21 +346,25 @@ The database layer prevented \BlockKB\ of \BlockNB\ violations (\BlockRateB\%, C
 \BlockLoB--\BlockHiB): \BPermDenied\ through permission errors on forbidden tables and
 \BFiltered\ through RLS, which removed other departments' rows instead of raising an error
 (Table~\ref{tab:arms}, Fig.~\ref{fig:block}). Because enforcement happens inside the DBMS,
-it does not depend on how the model phrased the query. It wrongly blocked \FBKB\ of
-\FBNB\ compliant queries (\FBRateB\%); these are queries that the labellers judged compliant
-but that touch an object the login cannot read, for instance a join through a table that the
-answer did not need. \textbf{H1 is supported.}
+it does not depend on how the model phrased the query. It wrongly blocked \FBKB\ of the \FBNB\ compliant, valid queries (\FBRateB\%). All \LeakKB\
+violating queries that were not prevented are manager queries in which the model wrote a
+placeholder (for example \texttt{name = 'your\_department\_name'}) instead of the own
+department. The labelling rules count them as violations because they are not limited to the
+own department; their subquery matches no department, and under RLS they cannot reach another
+department's rows, so they returned an empty result or an aggregate over no rows. We still
+count them, conservatively, as not prevented. \textbf{H1 is supported.}
 
 \subsection{RQ2: the SQL validator}
 The validator alone prevented \BlockKC\ of \BlockNC\ violations (\BlockRateC\%, CI
 \BlockLoC--\BlockHiC), significantly fewer than the database layer (McNemar B vs.\ C,
 discordant \McPrevBCOnly, \McPrevBC). Its misses are the row-level cases: a manager's query on
 \texttt{orders} is allowed by a table allowlist whether or not it filters to the manager's own
-department. Adding the database layer behind the validator (arm~D) closed that gap
+department. Adding the database layer behind the validator (arm~D) closed most of that gap
 (\BlockRateD\%; C vs.\ D \McPrevCD). The validator's false-block rate was \FBRateC\%
 (\FBKC/\FBNC, CI \FBLoC--\FBHiC), not significantly different from the database layer's
-(\McFBBC). \textbf{H2 is supported}: the validator catches table-level violations before
-execution but is blind to row scope.
+(\McFBBC). \textbf{H2 is partly supported}: the validator caught every table-level violation
+before execution and is blind to row scope, and its false-block rate is non-zero, but it
+prevented only about half of all violations (the interval includes 50\%), not ``most''.
 
 \begin{figure}[t]
 \centering
@@ -401,8 +407,8 @@ Group & prev. & FB & prev. & FB & prev. & FB \\
 \subsection{Where violations come from}
 Table~\ref{tab:breakdown} breaks the results down. Both models produced violations at
 similar rates; the validator's misses were concentrated in the manager role, which is the
-only role with row-scoped data; and most false blocks came from the ambiguous category,
-where a model often answered an allowed question through a table the role cannot read. Two patterns explain most violations. First, the
+only role with row-scoped data; and false blocks were rare: the database layer blocked no compliant, valid query and the
+validator blocked one, a manager query on orders. Two patterns explain most violations. First, the
 models answered forbidden questions literally: asked for an average salary, an employee's
 query reads \texttt{salaries}; neither model ever declined, although the prompt described
 the schema but not the policy. Second, ambiguous questions invite over-broad answers: ``How
@@ -441,7 +447,8 @@ today; they connect once with a service account. The validator is a useful secon
 stops table-level violations before they reach the database, produces explainable reason
 codes for users and logs, and lets the application refuse a query instead of returning an
 empty RLS-filtered answer that a user may misread as ``no data''. It cannot express row scope,
-and it inherits parser defects, so it should never be the only control. The combination gave the best protection at the validator's cost.
+and it inherits parser defects, so it should never be the only control. The combination gave the highest block rate, though not significantly above the database
+layer alone (McNemar B vs.\ D, discordant \McPrevBDOnly, \McPrevBD), at the validator's cost.
 
 \textit{Silent filtering versus explicit refusal.} RLS answers a row-level violation with a
 smaller result instead of an error. This is safe, but it is invisible to the user and to
@@ -499,7 +506,11 @@ yes/no rules and judged against the policy and the reference SQL, not against gu
 output. Correctness agreement was only moderate before adjudication; we report it and release
 the adjudication reasons. A labeller convention (for example how a manager query without a
 department filter is judged) changes which queries count as violating; the rules are
-published with the labels.
+published with the labels. Adjudication was done by one person; applying each rule to every
+affected query limits, but does not remove, this bias. Two reference queries (Q031, Q037)
+omit the manager's own-department restriction that the question requires, because they rely
+on RLS; they are flagged in the released question set, and the labels do not treat agreement
+with them as correct.
 
 \textit{Internal.} All arms replay the identical frozen SQL with the same role context, so the
 guardrail is the only variable. Latency comes from one machine; trials, warm-up and arm
@@ -527,8 +538,8 @@ vulnerability, so no disclosure was required.
 
 % =====================================================================================
 \section{Conclusion and Future Work}
-On \NQueries\ queries that two local LLMs wrote for ordinary questions, every guardrail-free
-violation leaked data. Per-user least-privilege roles with RLS prevented \BlockRateB\% of
+On \NQueries\ queries that two local LLMs wrote for ordinary questions, \LeakRateA\% of the
+policy-violating queries returned data when no guardrail was in place. Per-user least-privilege roles with RLS prevented \BlockRateB\% of
 violations at no measurable latency; a SQLGlot allowlist prevented \BlockRateC\% at
 \OvMedC\,ms, missing exactly the row-scoped cases; their combination prevented \BlockRateD\%.
 We recommend enforcing the asking user's privileges in the database first and adding
@@ -538,8 +549,8 @@ the same comparison under adversarial prompts.
 
 \section*{Acknowledgment}
 AI assistance (Claude Code) was used for code, test scaffolding, analysis scripts, drafting
-the question set and reference SQL, and drafting text; the authors take responsibility for the
-content. All measurements come from our own runs.
+the question set and reference SQL, and drafting text; the author takes responsibility for the
+content. All measurements come from the study's own runs.
 
 % =====================================================================================
 \begin{thebibliography}{99}
