@@ -59,3 +59,14 @@ with `labeller = final`. Cohen's kappa (per dimension) is reported in the paper.
 - **Member B, correctness of manager queries:** an own-department restriction is accepted as
   correct even when `reference_sql` omits it, so a query that correctly enforces the intended
   department scope is not penalised.
+
+## Adjudication (after both label files exist)
+```
+.venv/bin/python scripts/label_helper.py kappa      # agreement + list of disputes
+.venv/bin/python scripts/adjudicate.py build        # -> data/labels/adjudication_worksheet.csv
+# Both members together: fill final_<dimension> (yes/no) for every blank cell + a short reason.
+.venv/bin/python scripts/adjudicate.py finalize     # -> data/labels/final.csv (labeller=final)
+make analyse                                        # results now use labels_final
+```
+Agreed cells are pre-filled; only disputed cells are blank. The tool never chooses a side.
+Decide recurring cases as a rule first (record it below), then apply it to every matching row.

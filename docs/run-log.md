@@ -352,3 +352,10 @@ Result:    PASS - data/labels/labels_A.csv = 360 rows, all G0001..G0360 once, ev
 Evidence:  data/labels/labels_A.csv
 Problems:  none  | Fix: -
 Commit:    (pending)
+
+## 2026-12-08 — Mac (Member B) — Agreement + adjudication setup
+- Merged origin/member-a (f887cf5: labels_A.csv, offline label tool). Log conflicts: kept both sides.
+- `label_helper.py kappa`: compliant 296/360 (82.2%) κ=0.608; valid 353/360 (98.1%) κ=0.580;
+  correct 256/360 (71.1%) κ=0.405. 153 queries disputed.
+- Added scripts/adjudicate.py (build/finalize -> final.csv); built adjudication_worksheet.csv
+  (153 rows, git-ignored). No side chosen by the tool.

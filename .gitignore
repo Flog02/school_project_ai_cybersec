@@ -29,3 +29,4 @@ scratch_*
 # Intermediate labelling worksheets + generated tool (committed artifacts: labels_A/B.csv + final.csv)
 data/labels/*_worksheet.csv
 data/labels/label_tool.html
+data/labels/adjudication_worksheet.csv

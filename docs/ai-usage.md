@@ -33,3 +33,4 @@ Record which AI tools were used for what, on which machine. Required by the assi
   finalize (labels_B.csv). The AI made no labelling judgments.
 | 2026-11-16 | Windows | Claude Code (Opus) | Built scripts/make_label_tool.py (generates an offline browser labelling page that exports labels_A.csv). The AI assigns no labels; the human clicks the judgments. | Member A (pending) |
 | 2026-11-16 | Windows | Claude Code (Opus) | Transcribed Member A's 360 labels (compliant/valid/correct) into data/labels/labels_A.csv and validated structure. Judgments were made by the human (Member A); the AI only recorded and formatted them. | Member A (pending) |
+- 2026-12-08 (Claude Code): merged member-a, ran kappa, wrote scripts/adjudicate.py and the adjudication docs. Made no labelling or adjudication judgments.
