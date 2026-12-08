@@ -32,3 +32,4 @@ check is not confirmed yet and must be confirmed by the member before submission
 | 2026-12-08 | Mac | Corrected two misdated entries (this file, docs/run-log.md); restructured this log. | Member B (pending) |
 
 | 2026-12-08 | Mac | Wrote label agreement/quality/example tables in src/analysis.py, tests/test_label_stats.py, scripts/paper_numbers.py, Makefile paper target, and drafted paper/main.tex. | Member B (pending) |
+| 2026-12-08 | Mac | Drafted slides/slides.tex (defence deck) and rewrote README.md (replication package). | Member B (pending) |

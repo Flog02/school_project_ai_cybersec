@@ -367,3 +367,7 @@ Commit:    f887cf5
 - scripts/paper_numbers.py -> paper/generated/numbers.tex (all numbers + tables as macros).
 - paper/main.tex (IEEE, 6 pages) builds with `make paper`; shows a PROVISIONAL box until final.csv.
 - Checks: pytest 579 passed, 1 skipped; `make paper` OK.
+
+## 2026-12-08 — Mac (Member B) — Slides + replication README
+- slides/slides.tex (11 slides, numbers from paper/generated/numbers.tex); `make slides` OK.
+- README.md: deliverables, one-command replication, artefact map. pytest 579 passed, 1 skipped.
